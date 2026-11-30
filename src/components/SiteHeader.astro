@@ -9,7 +9,7 @@ const isActive = (base: string) =>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand-link" href="/" aria-label={`${site.name} — 首页`}>
-      <img src="/miku-mark.webp" alt="" width="640" height="640" />
+      <img src="/miku-mark.webp" alt="" width="640" height="640" transition:name="brand-mark" />
     </a>
     <nav class="nav" aria-label="主导航">
       <a href="/work/" aria-current={isActive('/work') ? 'page' : undefined}>作品</a>

@@ -25,12 +25,12 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft))
     <section class="hero wrap" aria-labelledby="hero-title">
       <div class="hero-grid">
         <div class="hero-copy">
-          <h1 id="hero-title">{site.name}</h1>
-          <p class="statement">我在{site.school}读统计，做 AI 应用和网页。</p>
-          <p class="now"><span class="dot" aria-hidden="true"></span>现在：{site.now}</p>
+          <h1 id="hero-title" class="hero-title" data-split>{site.name}</h1>
+          <p class="statement" data-reveal style="--i:1">我在{site.school}读统计，做 AI 应用和网页。</p>
+          <p class="now" data-reveal style="--i:2"><span class="dot" aria-hidden="true"></span>现在：{site.now}</p>
         </div>
-        <div class="brand-visual">
-          <img src="/miku-mark.webp" alt="初音未来与 211 字标" width="640" height="640" />
+        <div class="brand-visual" data-reveal style="--i:2">
+          <img src="/miku-mark.webp" alt="初音未来与 211 字标" width="640" height="640" data-parallax />
           <SocialLinks />
         </div>
       </div>

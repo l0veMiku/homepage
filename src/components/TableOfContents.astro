@@ -24,31 +24,3 @@ const { headings } = Astro.props;
     }
   </nav>
 </aside>
-
-<script>
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
-  const headings = links
-    .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
-    .filter((heading): heading is HTMLElement => Boolean(heading));
-
-  const update = () => {
-    if (headings.length === 0) return;
-    const marker = window.innerHeight * 0.25;
-    let current = headings[0].id;
-
-    headings.forEach((heading) => {
-      if (heading.getBoundingClientRect().top <= marker) current = heading.id;
-    });
-
-    links.forEach((link) => {
-      const active = link.dataset.tocLink === current;
-      link.classList.toggle('active', active);
-      if (active) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-  };
-
-  window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update);
-  update();
-</script>
