@@ -1010,6 +1010,24 @@ a.tag:hover {
 
 .post-nav a:hover strong { color: var(--accent); }
 
+/* Comments */
+
+.comments {
+  max-width: 680px;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.comments .section-label { margin-bottom: 8px; }
+
+.giscus { margin-top: 24px; }
+
+.giscus iframe {
+  width: 100%;
+  border: 0;
+}
+
 /* About */
 
 .about-grid {

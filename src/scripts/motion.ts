@@ -355,6 +355,44 @@ function initReading(signal: AbortSignal) {
   }, { signal });
 }
 
+function initComments(signal: AbortSignal) {
+  const container = document.querySelector<HTMLElement>('[data-comments]');
+  if (!container || container.dataset.loaded === 'true') return;
+
+  const script = document.createElement('script');
+  script.src = 'https://giscus.app/client.js';
+  script.async = true;
+  script.crossOrigin = 'anonymous';
+
+  const attributes = [
+    'data-repo',
+    'data-repo-id',
+    'data-category',
+    'data-category-id',
+    'data-mapping',
+    'data-strict',
+    'data-reactions-enabled',
+    'data-emit-metadata',
+    'data-input-position',
+    'data-theme',
+    'data-lang',
+    'data-loading',
+  ];
+
+  attributes.forEach((name) => {
+    const value = container.getAttribute(name);
+    if (value) script.setAttribute(name, value);
+  });
+
+  container.dataset.loaded = 'true';
+  container.appendChild(script);
+
+  signal.addEventListener('abort', () => {
+    container.replaceChildren();
+    delete container.dataset.loaded;
+  }, { once: true });
+}
+
 function init() {
   controller?.abort();
   controller = new AbortController();
@@ -368,6 +406,7 @@ function init() {
   initToc(signal);
   initSummary(signal);
   initReading(signal);
+  initComments(signal);
 }
 
 let currentUrl = '';

@@ -5,6 +5,7 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import ReadingEnhancements from '../../components/ReadingEnhancements.astro';
 import SummaryPanel from '../../components/SummaryPanel.astro';
+import Comments from '../../components/Comments.astro';
 import { getCollection, render } from 'astro:content';
 import { readingTime } from '../../utils/reading';
 import { getEntrySummary } from '../../lib/summaries';
@@ -79,6 +80,8 @@ const summary = getEntrySummary(entry);
     }
 
     <p class="back-row"><a class="inline-link" href="/writing/">← 全部文章</a></p>
+
+    <Comments />
   </main>
   <SiteFooter />
   <ReadingEnhancements />
