@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.cache/
+.env
+.DS_Store
+
+/preview.html
+/preview-*.html
+/preview-*.png
+/social-row-clean.png
+/miku-*.png
+/live-*.png
+/icons/
