@@ -1,0 +1,32 @@
+{
+  "name": "jiangwu-homepage",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "generate:summaries": "tsx src/scripts/generateSummaries.ts",
+    "generate:summaries:force": "tsx src/scripts/generateSummaries.ts --force"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.6",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@xsai/generate-text": "^0.4.0-beta.10",
+    "glob": "^13.0.7",
+    "gray-matter": "^4.0.3",
+    "remark": "^15.0.1",
+    "strip-markdown": "^6.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  }
+}

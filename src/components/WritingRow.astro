@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'writing'>;
+  index: number;
+}
+
+const { entry, index } = Astro.props;
+const date = entry.data.date;
+const label = `${String(date.getUTCMonth() + 1).padStart(2, '0')}.${String(date.getUTCDate()).padStart(2, '0')}`;
+const number = String(index).padStart(2, '0');
+---
+
+<a class="row" href={`/writing/${entry.id}/`} data-reveal style={`--i:${index}`}>
+  <span class="no">{number}</span>
+  <span>
+    <h3>{entry.data.title}</h3>
+  </span>
+  <span class="year">{label}</span>
+</a>

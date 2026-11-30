@@ -1,0 +1,104 @@
+---
+import type { SummarySource } from '../lib/summaries';
+
+interface Props {
+  summary: string;
+  source: SummarySource;
+}
+
+const { summary, source } = Astro.props;
+const labels: Record<SummarySource, string> = {
+  description: '人工摘要',
+  ai: 'AI 摘要',
+  auto: '摘要',
+};
+const label = labels[source];
+---
+
+<div class="summary-panel" data-summary-panel data-source={source}>
+  <button
+    class="summary-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="summary-panel-content"
+  >
+    <span class="summary-label">
+      <span class="summary-dot" aria-hidden="true"></span>
+      {label}
+    </span>
+    <span class="summary-chevron" aria-hidden="true"></span>
+  </button>
+  <div class="summary-content" id="summary-panel-content">
+    <div class="summary-inner">
+      <span class="sr-only">{summary}</span>
+      <p class="summary-body" aria-hidden="true">
+        <span data-summary-text></span>
+        <span class="summary-cursor" data-summary-cursor hidden></span>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const panels = document.querySelectorAll<HTMLElement>('[data-summary-panel]');
+
+  panels.forEach((panel) => {
+    const button = panel.querySelector<HTMLButtonElement>('.summary-toggle');
+    const text = panel.querySelector<HTMLElement>('[data-summary-text]');
+    const cursor = panel.querySelector<HTMLElement>('[data-summary-cursor]');
+    const full = panel.querySelector('.sr-only')?.textContent?.trim() ?? '';
+
+    if (!button || !text || !cursor || !full) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let animated = false;
+    let frame = 0;
+    let started = 0;
+
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      cursor.hidden = true;
+    };
+
+    const setExpanded = (expanded: boolean) => {
+      panel.dataset.expanded = String(expanded);
+      button.setAttribute('aria-expanded', String(expanded));
+    };
+
+    const type = () => {
+      if (reduced || animated) {
+        text.textContent = full;
+        cursor.hidden = true;
+        animated = true;
+        return;
+      }
+
+      text.textContent = '';
+      cursor.hidden = false;
+      started = performance.now();
+
+      const step = (now: number) => {
+        const count = Math.floor((now - started) / 25);
+
+        if (count < full.length) {
+          text.textContent = full.slice(0, count + 1);
+          frame = requestAnimationFrame(step);
+        } else {
+          text.textContent = full;
+          cursor.hidden = true;
+          animated = true;
+        }
+      };
+
+      frame = requestAnimationFrame(step);
+    };
+
+    button.addEventListener('click', () => {
+      const expanded = panel.dataset.expanded !== 'true';
+      setExpanded(expanded);
+
+      if (expanded) type();
+      else stop();
+    });
+  });
+</script>

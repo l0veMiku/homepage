@@ -1,0 +1,20 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+  index: number;
+}
+
+const { entry, index } = Astro.props;
+const number = String(index).padStart(2, '0');
+---
+
+<a class="row" href={`/work/${entry.id}/`} data-reveal style={`--i:${index}`}>
+  <span class="no">{number}</span>
+  <span>
+    <h3>{entry.data.title}</h3>
+    <p>{entry.data.summary}</p>
+  </span>
+  <span class="year">{entry.data.year}</span>
+</a>

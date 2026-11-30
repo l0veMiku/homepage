@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import ProjectRow from '../../components/ProjectRow.astro';
+import { getCollection } from 'astro:content';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+---
+
+<BaseLayout title="作品" description="江无没有月的作品：AI 应用、网页与工具。">
+  <SiteHeader />
+  <main class="wrap page">
+    <header class="page-intro" data-reveal>
+      <p class="eyebrow">Work / {year}</p>
+      <h1>作品</h1>
+      <p class="lede">AI 应用、网页与工具。只放正在维护、或者仍然值得回看的东西。</p>
+    </header>
+
+    <div class="rows index-list">
+      {work.map((entry, index) => <ProjectRow entry={entry} index={index + 1} />)}
+    </div>
+  </main>
+  <SiteFooter />
+</BaseLayout>

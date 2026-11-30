@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="关于" description="关于江无没有月：统计系学生，做 AI 应用和网页。">
+  <SiteHeader />
+  <main class="wrap page">
+    <header class="page-intro" data-reveal>
+      <p class="eyebrow">About</p>
+      <h1>关于</h1>
+      <p class="lede">统计系学生，做 AI 应用和网页。喜欢把复杂的事拆开，再做成能读的东西。</p>
+    </header>
+
+    <div class="about-grid">
+      <div class="prose">
+        <h2>现在</h2>
+        <p>在{site.school}读统计。最近主要在折腾 RAG 检索、问卷统计工具和界面。也会写一点学习笔记，但不想把这里变成课程作业仓库。</p>
+
+        <h2>这个站</h2>
+        <p>用 Astro 搭的静态站点。设计上尽量少一点装饰，多一点可读性。旧博客不迁移，新的内容从这里开始。</p>
+
+        <h2>联系</h2>
+        <p>有项目、合作或者只是想聊聊天，都可以写信。社交链接在右边，文章更新会走 RSS。</p>
+      </div>
+
+      <aside class="about-aside">
+        <SocialLinks />
+        <a class="inline-link" href={`mailto:${site.email}`}>写信 →</a>
+      </aside>
+    </div>
+  </main>
+  <SiteFooter />
+</BaseLayout>

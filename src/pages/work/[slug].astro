@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import ReadingEnhancements from '../../components/ReadingEnhancements.astro';
+import { getCollection, render } from 'astro:content';
+import { readingTime } from '../../utils/reading';
+
+export async function getStaticPaths() {
+  const work = await getCollection('work');
+  return work.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const minutes = readingTime(entry.body ?? '');
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.summary}>
+  <SiteHeader />
+  <main class="wrap article-page">
+    <header class="page-intro" data-reveal>
+      <p class="eyebrow">Work / {entry.data.year}</p>
+      <h1>{entry.data.title}</h1>
+      <p class="lede">{entry.data.summary}</p>
+      <div class="article-meta">
+        <span>{entry.data.role}</span>
+        <span>{minutes} 分钟</span>
+        {entry.data.stack.length > 0 && <span>{entry.data.stack.join(' / ')}</span>}
+        {entry.data.demo && <a href={entry.data.demo} target="_blank" rel="noreferrer">Demo →</a>}
+        {entry.data.repo && <a href={entry.data.repo} target="_blank" rel="noreferrer">Repo →</a>}
+      </div>
+    </header>
+
+    <div class="article-layout">
+      <article class="prose">
+        <Content />
+      </article>
+      {toc.length > 0 && <TableOfContents headings={toc} />}
+    </div>
+
+    <p class="back-row"><a class="inline-link" href="/work/">← 全部作品</a></p>
+  </main>
+  <SiteFooter />
+  <ReadingEnhancements />
+</BaseLayout>

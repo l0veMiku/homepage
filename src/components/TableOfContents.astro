@@ -1,0 +1,54 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+---
+
+<aside class="toc" aria-label="文章目录">
+  <p class="toc-title">目录</p>
+  <nav>
+    {
+      headings.map((heading) => (
+        <a
+          href={`#${heading.slug}`}
+          class:list={['toc-link', `depth-${heading.depth}`]}
+          data-toc-link={heading.slug}
+        >
+          {heading.text}
+        </a>
+      ))
+    }
+  </nav>
+</aside>
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  const headings = links
+    .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
+    .filter((heading): heading is HTMLElement => Boolean(heading));
+
+  const update = () => {
+    if (headings.length === 0) return;
+    const marker = window.innerHeight * 0.25;
+    let current = headings[0].id;
+
+    headings.forEach((heading) => {
+      if (heading.getBoundingClientRect().top <= marker) current = heading.id;
+    });
+
+    links.forEach((link) => {
+      const active = link.dataset.tocLink === current;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+</script>

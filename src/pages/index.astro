@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import WritingRow from '../components/WritingRow.astro';
+import Contact from '../components/Contact.astro';
+import SectionIndex from '../components/SectionIndex.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../data/site';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const featured = work.filter((entry) => entry.data.featured);
+const homeWork = (featured.length > 0 ? featured : work).slice(0, 3);
+
+const posts = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+---
+
+<BaseLayout>
+  <SiteHeader />
+  <main>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title">{site.name}</h1>
+          <p class="statement">我在{site.school}读统计，做 AI 应用和网页。</p>
+          <p class="now"><span class="dot" aria-hidden="true"></span>现在：{site.now}</p>
+        </div>
+        <div class="brand-visual">
+          <img src="/miku-mark.webp" alt="初音未来与 211 字标" width="640" height="640" />
+          <SocialLinks />
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="work" aria-labelledby="work-title">
+      <SectionLabel num="01" title="作品" id="work-title" />
+      <div class="rows">
+        {homeWork.map((entry, index) => <ProjectRow entry={entry} index={index + 1} />)}
+      </div>
+    </section>
+
+    <section class="wrap writing" id="writing" aria-labelledby="writing-title">
+      <SectionLabel num="02" title="文章" id="writing-title" />
+      {
+        posts.length > 0 ? (
+          <div class="rows">
+            {posts.map((entry, index) => <WritingRow entry={entry} index={index + 1} />)}
+          </div>
+        ) : (
+          <p class="empty">还没有文章。第一篇正在写。</p>
+        )
+      }
+    </section>
+
+    <Contact />
+  </main>
+  <SectionIndex />
+</BaseLayout>

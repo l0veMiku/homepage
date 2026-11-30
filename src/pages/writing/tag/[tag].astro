@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import WritingRow from '../../../components/WritingRow.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('writing', ({ data }) => !data.draft);
+  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+
+  return tags.map((tag) => ({
+    params: { tag },
+    props: { tag },
+  }));
+}
+
+const { tag } = Astro.props;
+const posts = (await getCollection('writing', ({ data }) => !data.draft && data.tags.includes(tag)))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title={`标签：${tag}`} description={`带有「${tag}」标签的文章。`}>
+  <SiteHeader />
+  <main class="wrap page">
+    <header class="page-intro" data-reveal>
+      <p class="eyebrow">Tag / {posts.length} 篇</p>
+      <h1>{tag}</h1>
+      <p class="lede">带有这个标签的文章。</p>
+    </header>
+
+    {
+      posts.length > 0 ? (
+        <div class="rows index-list">
+          {posts.map((entry, index) => <WritingRow entry={entry} index={index + 1} />)}
+        </div>
+      ) : (
+        <p class="empty">还没有文章。</p>
+      )
+    }
+
+    <p class="back-row"><a class="inline-link" href="/writing/">← 全部文章</a></p>
+  </main>
+  <SiteFooter />
+</BaseLayout>

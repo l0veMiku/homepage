@@ -1,0 +1,21 @@
+---
+import { site } from '../data/site';
+---
+
+<div class="socials" role="group" aria-label="社交链接">
+  {
+    site.socials.map((social) => (
+      <a
+        class="social-link"
+        href={social.href}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={social.label}
+        title={social.label}
+      >
+        <span class="fill" aria-hidden="true"></span>
+        <span class={`icon icon-${social.key}`} aria-hidden="true"></span>
+      </a>
+    ))
+  }
+</div>

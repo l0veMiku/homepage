@@ -1,0 +1,27 @@
+---
+import { site } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="contact-inner">
+    <div class="section-label" data-reveal>
+      <span class="num">03</span>
+      <span class="rule" aria-hidden="true"></span>
+      <span class="title">联系</span>
+    </div>
+    <h2 id="contact-title" data-reveal style="--i:1">有想法，写信给我。</h2>
+    <div class="cta" data-reveal style="--i:2">
+      <a class="inline-link" href={`mailto:${site.email}`}>写信 <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="contact-meta" data-reveal style="--i:3">
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <a href="/rss.xml">RSS</a>
+    </div>
+    <div class="foot">
+      <span>© {year} {site.name}</span>
+      <span>{site.location}</span>
+    </div>
+  </div>
+</section>
