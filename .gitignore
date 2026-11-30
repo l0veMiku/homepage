@@ -5,6 +5,10 @@ dist/
 .env
 .DS_Store
 
+# local agent tooling
+/.claude/
+/skills-lock.json
+
 /preview.html
 /preview-*.html
 /preview-*.png
