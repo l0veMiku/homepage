@@ -179,30 +179,6 @@ h1 {
 
 .hero-title .char-accent { color: var(--accent); }
 
-.statement {
-  margin: 32px 0 0;
-  max-width: 30em;
-  font-size: 20px;
-  line-height: 1.6;
-}
-
-.now {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 24px 0 0;
-  font-size: 13px;
-  letter-spacing: .04em;
-  color: var(--muted);
-}
-
-.now .dot {
-  width: 6px;
-  height: 6px;
-  background: var(--accent-on-dark);
-  flex: none;
-}
-
 .brand-visual {
   grid-column: 9 / span 4;
   align-self: start;
@@ -1160,8 +1136,6 @@ a.tag:hover {
   .nav a { font-size: 10px; }
   .hero { padding-top: 56px; }
   .hero-grid { gap: 16px; }
-  .statement { margin-top: 24px; font-size: 18px; }
-  .now { margin-top: 20px; font-size: 12px; }
   .brand-visual {
     grid-column: 1 / -1;
     max-width: 240px;

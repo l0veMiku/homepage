@@ -1,13 +1,11 @@
 export const site = {
   name: '江无没有月',
   shortName: '江无',
-  role: '统计系学生，做 AI 应用和网页',
   school: '中国科学技术大学',
   location: '合肥 · 中国',
   email: 'zhanglt@ustc.edu',
   description: '江无没有月的个人主页：统计、AI 应用、网页与文章。',
   url: 'https://home.39miku.space',
-  now: 'RAG 检索与界面',
   socials: [
     {
       key: 'github',
