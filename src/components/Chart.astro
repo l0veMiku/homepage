@@ -1,0 +1,237 @@
+---
+interface ChartSeries {
+  label: string;
+  data: number[];
+  color?: string;
+}
+
+interface Props {
+  title: string;
+  labels: string[];
+  series: ChartSeries[];
+  type?: 'bar' | 'line';
+  yLabel?: string;
+  height?: number;
+  note?: string;
+}
+
+const {
+  title,
+  labels,
+  series,
+  type = 'bar',
+  yLabel,
+  height = 320,
+  note,
+} = Astro.props;
+
+const palette = ['#0e7c74', '#0a0f0e', '#6f6b64', '#5ee0d6'];
+const datasets = series.map((item, index) => ({
+  label: item.label,
+  data: item.data,
+  color: item.color ?? palette[index % palette.length],
+}));
+
+const chartConfig = JSON.stringify({
+  type,
+  labels,
+  yLabel: yLabel ?? '',
+  datasets,
+}).replace(/</g, '\\u003c');
+
+const formatValue = (value: number | undefined) =>
+  typeof value === 'number' && Number.isFinite(value) ? String(value) : '—';
+---
+
+<figure class="chart" data-chart style={`--chart-height: ${height}px;`}>
+  <figcaption class="chart-head">
+    <span class="chart-title">{title}</span>
+    <span class="chart-filters" role="group" aria-label="选择数据标签">
+      {datasets.map((dataset, index) => (
+        <button
+          type="button"
+          class="chart-filter"
+          data-chart-series={index}
+          aria-pressed="true"
+        >
+          <span
+            class="chart-filter-dot"
+            style={`--dot: ${dataset.color};`}
+            aria-hidden="true"
+          ></span>
+          {dataset.label}
+        </button>
+      ))}
+    </span>
+  </figcaption>
+
+  <div class="chart-canvas">
+    <canvas role="img" aria-label={title}></canvas>
+  </div>
+
+  <noscript>
+    <p class="chart-note">交互图需要 JavaScript；下方“数据表”包含相同数据。</p>
+  </noscript>
+
+  <script type="application/json" data-chart-config set:html={chartConfig}></script>
+
+  <details class="chart-data">
+    <summary>数据表</summary>
+    <div class="chart-table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">标签</th>
+            {datasets.map((dataset) => <th scope="col">{dataset.label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {labels.map((label, row) => (
+            <tr>
+              <th scope="row">{label}</th>
+              {datasets.map((dataset) => <td>{formatValue(dataset.data[row])}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  {note && <p class="chart-note">{note}</p>}
+</figure>
+
+<script>
+  import { Chart, registerables } from 'chart.js';
+
+  Chart.register(...registerables);
+
+  type ChartConfig = {
+    type: 'bar' | 'line';
+    labels: string[];
+    yLabel: string;
+    datasets: { label: string; data: number[]; color: string }[];
+  };
+
+  const initialized = new WeakSet<HTMLElement>();
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fontFamily = "'Helvetica Neue', Helvetica, Arial, 'Noto Sans CJK SC', sans-serif";
+
+  function initCharts() {
+    document.querySelectorAll<HTMLElement>('[data-chart]').forEach((root) => {
+      if (initialized.has(root)) return;
+
+      const canvas = root.querySelector<HTMLCanvasElement>('canvas');
+      const configEl = root.querySelector<HTMLScriptElement>('[data-chart-config]');
+      if (!canvas || !configEl) return;
+
+      let config: ChartConfig;
+      try {
+        config = JSON.parse(configEl.textContent ?? '') as ChartConfig;
+      } catch {
+        return;
+      }
+
+      Chart.getChart(canvas)?.destroy();
+
+      const datasets = config.datasets.map((dataset) => {
+        const isLine = config.type === 'line';
+        return {
+          label: dataset.label,
+          data: dataset.data,
+          backgroundColor: dataset.color,
+          borderColor: dataset.color,
+          borderWidth: isLine ? 1.5 : 0,
+          borderRadius: 0,
+          maxBarThickness: 36,
+          pointBackgroundColor: dataset.color,
+          pointBorderColor: dataset.color,
+          pointRadius: isLine ? 2 : 0,
+          pointHoverRadius: 4,
+          tension: 0.25,
+          fill: false,
+        };
+      });
+
+      const chart = new Chart(canvas, {
+        type: config.type,
+        data: { labels: config.labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: reducedMotion ? false : { duration: 320 },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0a0f0e',
+              titleColor: '#f7f6f1',
+              bodyColor: '#f7f6f1',
+              borderColor: '#0a0f0e',
+              borderWidth: 0,
+              cornerRadius: 0,
+              padding: 10,
+              displayColors: true,
+              boxWidth: 8,
+              boxHeight: 8,
+              titleFont: { family: fontFamily, size: 12 },
+              bodyFont: { family: fontFamily, size: 12 },
+              callbacks: {
+                label: (context) => `${context.dataset.label}: ${context.formattedValue}`,
+              },
+            },
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { color: '#d9d5cc' },
+              ticks: {
+                color: '#6f6b64',
+                font: { family: fontFamily, size: 11 },
+                maxRotation: 0,
+                autoSkip: true,
+              },
+            },
+            y: {
+              beginAtZero: true,
+              border: { display: false },
+              grid: { color: 'rgba(217, 213, 204, 0.7)', drawTicks: false },
+              ticks: {
+                color: '#6f6b64',
+                font: { family: fontFamily, size: 11 },
+                padding: 8,
+              },
+              title: config.yLabel
+                ? {
+                    display: true,
+                    text: config.yLabel,
+                    color: '#6f6b64',
+                    font: { family: fontFamily, size: 11 },
+                  }
+                : { display: false },
+            },
+          },
+        },
+      });
+
+      initialized.add(root);
+
+      root.querySelectorAll<HTMLButtonElement>('[data-chart-series]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const index = Number(button.dataset.chartSeries);
+          if (!Number.isInteger(index)) return;
+          const visible = !chart.isDatasetVisible(index);
+          chart.setDatasetVisibility(index, visible);
+          button.setAttribute('aria-pressed', String(visible));
+          chart.update();
+        });
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initCharts);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCharts, { once: true });
+  } else {
+    initCharts();
+  }
+</script>
