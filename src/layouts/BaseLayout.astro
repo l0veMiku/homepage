@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
+import MusicPlayer from '../components/MusicPlayer.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -68,8 +69,10 @@ const personSchema = {
   <body>
     <div class="progress" aria-hidden="true"><span></span></div>
     <slot />
+    <MusicPlayer />
     <script>
       import '../scripts/motion';
+      import '../scripts/music';
     </script>
   </body>
 </html>

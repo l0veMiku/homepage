@@ -16,3 +16,7 @@ dist/
 /miku-*.png
 /live-*.png
 /icons/
+
+# generated from public/music
+/public/music/manifest.json
+/public/music-covers/

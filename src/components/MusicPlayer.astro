@@ -1,0 +1,135 @@
+---
+---
+
+<div class="music-player" id="music-player" data-music-player transition:persist>
+  <svg class="music-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-music" viewBox="0 0 24 24">
+      <path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+      <circle cx="16.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="M8 5l11 7-11 7V5z" fill="currentColor"></path>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24">
+      <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"></path>
+    </symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24">
+      <path d="M6 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      <path d="M18 5L9 12l9 7V5z" fill="currentColor"></path>
+    </symbol>
+    <symbol id="i-next" viewBox="0 0 24 24">
+      <path d="M18 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      <path d="M6 5l9 7-9 7V5z" fill="currentColor"></path>
+    </symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24">
+      <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"></path>
+      <path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24">
+      <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"></path>
+      <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-order" viewBox="0 0 24 24">
+      <path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24">
+      <path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M17 4l3 3-3 3M17 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24">
+      <path d="M17 3l3 3-3 3M20 6H7a3 3 0 0 0-3 3v2M7 21l-3-3 3-3M4 18h13a3 3 0 0 0 3-3v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-loader" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="30 20" stroke-linecap="round"></circle>
+    </symbol>
+  </svg>
+
+  <audio data-music-audio preload="none" hidden></audio>
+
+  <button
+    class="music-toggle"
+    type="button"
+    data-music-toggle
+    aria-expanded="false"
+    aria-controls="music-panel"
+    aria-haspopup="dialog"
+    aria-label="打开音乐播放器"
+    title="音乐"
+  >
+    <svg class="music-toggle-icon" aria-hidden="true" width="20" height="20"><use href="#i-music"></use></svg>
+    <span class="music-live-dot" data-music-dot aria-hidden="true" hidden></span>
+  </button>
+
+  <section
+    class="music-panel"
+    id="music-panel"
+    data-music-panel
+    data-open="false"
+    role="dialog"
+    aria-label="音乐播放器"
+    hidden
+  >
+    <header class="music-head">
+      <span class="music-kicker">Music</span>
+      <button class="music-close" type="button" data-music-close aria-label="关闭播放器" title="关闭">
+        <svg aria-hidden="true" width="16" height="16"><use href="#i-close"></use></svg>
+      </button>
+    </header>
+
+    <div class="music-now">
+      <div class="music-cover" data-music-cover>
+        <img data-music-cover-img alt="" width="64" height="64" hidden />
+        <svg class="music-cover-fallback" aria-hidden="true" width="22" height="22"><use href="#i-music"></use></svg>
+      </div>
+      <div class="music-info">
+        <p class="music-track" data-music-track>未选择曲目</p>
+        <p class="music-artist" data-music-artist>打开播放列表开始</p>
+        <div class="music-lyrics" data-music-lyrics data-empty="true" aria-hidden="true">
+          <div class="music-lyrics-inner" data-music-lyrics-inner></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="music-progress">
+      <span class="music-time" data-music-current>0:00</span>
+      <input class="music-range" type="range" data-music-seek min="0" max="1000" value="0" step="1" aria-label="播放进度" disabled />
+      <span class="music-time" data-music-duration>0:00</span>
+    </div>
+
+    <div class="music-controls">
+      <button class="music-btn" type="button" data-music-mode aria-label="顺序播放" title="顺序播放">
+        <svg data-mode-order aria-hidden="true" width="16" height="16"><use href="#i-order"></use></svg>
+        <svg data-mode-shuffle aria-hidden="true" width="16" height="16"><use href="#i-shuffle"></use></svg>
+        <svg data-mode-repeat aria-hidden="true" width="16" height="16"><use href="#i-repeat"></use></svg>
+      </button>
+      <button class="music-btn" type="button" data-music-prev aria-label="上一首" title="上一首">
+        <svg aria-hidden="true" width="16" height="16"><use href="#i-prev"></use></svg>
+      </button>
+      <button class="music-btn music-play" type="button" data-music-play aria-label="播放" title="播放">
+        <svg data-play-icon aria-hidden="true" width="16" height="16"><use href="#i-play"></use></svg>
+        <svg data-pause-icon aria-hidden="true" width="16" height="16"><use href="#i-pause"></use></svg>
+        <svg data-loading-icon class="music-spin" aria-hidden="true" width="16" height="16"><use href="#i-loader"></use></svg>
+      </button>
+      <button class="music-btn" type="button" data-music-next aria-label="下一首" title="下一首">
+        <svg aria-hidden="true" width="16" height="16"><use href="#i-next"></use></svg>
+      </button>
+      <button class="music-btn" type="button" data-music-mute aria-label="静音" title="静音">
+        <svg data-volume-icon aria-hidden="true" width="16" height="16"><use href="#i-volume"></use></svg>
+        <svg data-mute-icon aria-hidden="true" width="16" height="16"><use href="#i-mute"></use></svg>
+      </button>
+      <input class="music-range music-volume" type="range" data-music-volume min="0" max="100" value="70" step="1" aria-label="音量" />
+    </div>
+
+    <div class="music-list-wrap">
+      <div class="music-tabs" data-music-tabs role="group" aria-label="播放列表分组"></div>
+      <div class="music-list" data-music-list></div>
+      <p class="music-status" data-music-status role="status" hidden>
+        <span data-music-status-text></span>
+        <button class="music-retry" type="button" data-music-retry hidden>重试</button>
+      </p>
+    </div>
+  </section>
+</div>

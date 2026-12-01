@@ -8,9 +8,11 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "npm run generate:music",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "generate:music": "node scripts/generate-music.mjs",
     "generate:summaries": "tsx src/scripts/generateSummaries.ts",
     "generate:summaries:force": "tsx src/scripts/generateSummaries.ts --force"
   },
@@ -23,6 +25,7 @@
     "@xsai/generate-text": "^0.4.0-beta.10",
     "glob": "^13.0.7",
     "gray-matter": "^4.0.3",
+    "music-metadata": "^13.0.3",
     "remark": "^15.0.1",
     "strip-markdown": "^6.0.0",
     "tsx": "^4.23.15",
