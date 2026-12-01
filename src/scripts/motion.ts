@@ -271,6 +271,71 @@ function initSummary(signal: AbortSignal) {
   });
 }
 
+function initTypeMeta(signal: AbortSignal) {
+  const meta = document.querySelector<HTMLElement>('[data-type-meta]');
+  const text = meta?.querySelector<HTMLElement>('[data-type-text]');
+  const cursor = meta?.querySelector<HTMLElement>('[data-type-cursor]');
+  if (!meta || !text || !cursor) return;
+
+  const full = (meta.dataset.text ?? text.textContent ?? '').trim();
+  if (!full) return;
+
+  if (reduceMotion()) {
+    text.textContent = full;
+    cursor.hidden = true;
+    return;
+  }
+
+  text.textContent = '';
+  cursor.hidden = false;
+
+  let frame = 0;
+  let index = 0;
+  let nextAt = 0;
+
+  const step = (now: number) => {
+    if (now < nextAt) {
+      frame = requestAnimationFrame(step);
+      return;
+    }
+
+    const char = full[index] ?? '';
+    text.textContent += char;
+    index += 1;
+
+    if (index >= full.length) {
+      cursor.hidden = true;
+      frame = 0;
+      return;
+    }
+
+    nextAt = now + (char === '·' ? 140 : char === '/' ? 70 : 26);
+    frame = requestAnimationFrame(step);
+  };
+
+  const start = () => {
+    nextAt = performance.now() + 260;
+    frame = requestAnimationFrame(step);
+  };
+
+  const header = meta.closest<HTMLElement>('[data-reveal]');
+  if (!header || header.classList.contains('in')) {
+    start();
+  } else {
+    const observer = new MutationObserver(() => {
+      if (!header.classList.contains('in')) return;
+      observer.disconnect();
+      start();
+    });
+    observer.observe(header, { attributes: true, attributeFilter: ['class'] });
+    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+  }
+
+  signal.addEventListener('abort', () => {
+    if (frame) cancelAnimationFrame(frame);
+  }, { once: true });
+}
+
 function initReading(signal: AbortSignal) {
   const copyText = async (value: string) => {
     if (navigator.clipboard?.writeText) {
@@ -405,6 +470,7 @@ function init() {
   initSectionIndex(signal);
   initToc(signal);
   initSummary(signal);
+  initTypeMeta(signal);
   initReading(signal);
   initComments(signal);
 }

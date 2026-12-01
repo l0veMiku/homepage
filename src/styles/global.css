@@ -657,23 +657,122 @@ section { margin-top: 96px; }
   50% { opacity: 0; }
 }
 
-.article-meta {
+.work-meta {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 32px;
-  color: var(--muted);
-  font-size: 11px;
+  gap: 14px 32px;
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--black);
+}
+
+.work-type {
+  margin: 0;
+  color: var(--black);
+  font-size: 14px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.type-cursor {
+  display: inline-block;
+  width: 1px;
+  height: 1.15em;
+  margin-left: 3px;
+  background: var(--accent);
+  vertical-align: -.18em;
+  animation: summary-blink .9s step-end infinite;
+}
+
+.type-cursor[hidden] { display: none; }
+
+@media (max-width: 720px) {
+  .work-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .work-type { min-height: 3.2em; }
+}
+
+.work-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.work-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: .08em;
-}
-
-.article-meta a {
-  color: var(--accent);
   text-decoration: none;
+  transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out);
 }
 
-.article-meta a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.work-action-logo,
+.work-action .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.work-action-logo { display: block; }
+
+.work-action .icon {
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.work-demo { color: var(--accent); }
+
+.work-demo:hover,
+.work-demo:focus-visible { color: var(--accent); }
+
+.work-repo { color: var(--black); }
+
+.work-repo:hover,
+.work-repo:focus-visible { color: var(--accent); }
+
+.work-action:hover,
+.work-action:focus-visible { border-bottom-color: currentColor; }
+
+.work-title {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 28px);
+}
+
+.work-logo {
+  flex: none;
+  display: block;
+  width: clamp(56px, 6vw, 80px);
+  height: clamp(56px, 6vw, 80px);
+  outline: 1px solid transparent;
+  outline-offset: 6px;
+  text-decoration: none;
+  transition: outline-color 150ms var(--ease-out);
+}
+
+.work-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.work-logo:hover { outline-color: var(--accent); }
+
+.work-logo:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
 
 .tags {
   display: flex;

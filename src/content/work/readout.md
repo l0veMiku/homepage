@@ -5,6 +5,7 @@ role: 独立开发
 year: "2026"
 stack: ["TypeScript", "统计", "可视化"]
 demo: https://l0vemiku.github.io/Readout/
+logo: /projects/readout.svg
 repo: https://github.com/l0veMiku/Readout
 featured: true
 order: 1

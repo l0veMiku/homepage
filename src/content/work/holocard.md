@@ -5,6 +5,7 @@ role: 独立开发
 year: "2025"
 stack: ["TypeScript", "Vite", "GitHub API"]
 demo: https://l0vemiku.github.io/HoloCard/
+logo: /projects/holocard.svg
 repo: https://github.com/l0veMiku/HoloCard
 featured: true
 order: 2

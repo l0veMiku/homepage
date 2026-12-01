@@ -11,6 +11,7 @@ const work = defineCollection({
     year: z.string(),
     stack: z.array(z.string()).default([]),
     demo: z.url().optional(),
+    logo: z.string().optional(),
     repo: z.url().optional(),
     featured: z.boolean().default(false),
     order: z.number().default(0),
