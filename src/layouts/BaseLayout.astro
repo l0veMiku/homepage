@@ -65,7 +65,20 @@ const personSchema = {
     <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
     <ClientRouter />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem('theme');
+          const dark = stored === 'dark' || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.documentElement.classList.add('js');
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#0b0f0e' : '#f7f6f1');
+        } catch {
+          document.documentElement.classList.add('js');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div class="progress" aria-hidden="true"><span></span></div>
@@ -74,6 +87,7 @@ const personSchema = {
     <script>
       import '../scripts/motion';
       import '../scripts/music';
+      import '../scripts/theme';
     </script>
   </body>
 </html>

@@ -5,68 +5,136 @@ interface ChartSeries {
   color?: string;
 }
 
-interface Props {
-  title: string;
+interface ChartView {
+  label: string;
   labels: string[];
   series: ChartSeries[];
-  type?: 'bar' | 'line';
+  type?: 'bar' | 'line' | 'pie';
+  horizontal?: boolean;
   yLabel?: string;
+  valueSuffix?: string;
+}
+
+interface ChartDetailItem {
+  text: string;
+  meta?: string;
+}
+
+interface ChartDetail {
+  title?: string;
+  meta?: string;
+  items: ChartDetailItem[];
+}
+
+interface Props {
+  title: string;
+  labels?: string[];
+  series?: ChartSeries[];
+  views?: ChartView[];
+  type?: 'bar' | 'line' | 'pie';
+  horizontal?: boolean;
+  yLabel?: string;
+  valueSuffix?: string;
   height?: number;
+  wide?: number;
   note?: string;
+  details?: ChartDetail[];
 }
 
 const {
   title,
-  labels,
-  series,
+  labels = [],
+  series = [],
+  views,
   type = 'bar',
+  horizontal = false,
   yLabel,
+  valueSuffix = '',
   height = 320,
+  wide,
   note,
+  details = [],
 } = Astro.props;
 
-const palette = ['#0e7c74', '#0a0f0e', '#6f6b64', '#5ee0d6'];
-const datasets = series.map((item, index) => ({
-  label: item.label,
-  data: item.data,
-  color: item.color ?? palette[index % palette.length],
+const palette = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'];
+const resolvedViews = (
+  views?.length
+    ? views
+    : [{ label: '', labels, series, type, yLabel, valueSuffix }]
+).map((view) => ({
+  ...view,
+  horizontal: view.horizontal ?? horizontal,
+  datasets: view.series.map((item, index) => ({
+    label: item.label,
+    data: item.data,
+    color: item.color ?? palette[index % palette.length],
+  })),
 }));
 
+const initialView = resolvedViews[0];
+
 const chartConfig = JSON.stringify({
-  type,
-  labels,
-  yLabel: yLabel ?? '',
-  datasets,
+  wide: Boolean(wide),
+  views: resolvedViews.map((view) => ({
+    labels: view.labels,
+    type: view.type ?? type,
+    horizontal: view.horizontal,
+    yLabel: view.yLabel ?? '',
+    valueSuffix: view.valueSuffix ?? '',
+    datasets: view.datasets,
+  })),
 }).replace(/</g, '\\u003c');
 
-const formatValue = (value: number | undefined) =>
-  typeof value === 'number' && Number.isFinite(value) ? String(value) : '—';
+const formatValue = (value: number | undefined, suffix = '') =>
+  typeof value === 'number' && Number.isFinite(value) ? `${String(value)}${suffix}` : '—';
 ---
 
-<figure class="chart" data-chart style={`--chart-height: ${height}px;`}>
+<figure class:list={['chart', height > 500 && 'chart-tall', wide && 'chart-wide', details.length > 0 && 'chart-drilldown']} data-chart style={`--chart-height: ${height}px;`}>
   <figcaption class="chart-head">
     <span class="chart-title">{title}</span>
-    <span class="chart-filters" role="group" aria-label="选择数据标签">
-      {datasets.map((dataset, index) => (
-        <button
-          type="button"
-          class="chart-filter"
-          data-chart-series={index}
-          aria-pressed="true"
-        >
-          <span
-            class="chart-filter-dot"
-            style={`--dot: ${dataset.color};`}
-            aria-hidden="true"
-          ></span>
-          {dataset.label}
-        </button>
-      ))}
-    </span>
+    {initialView.datasets.length > 1 && (
+      <span class="chart-filters" role="group" aria-label="选择数据标签">
+        {initialView.datasets.map((dataset, index) => (
+          <button
+            type="button"
+            class="chart-filter"
+            data-chart-series={index}
+            aria-pressed="true"
+          >
+            <span
+              class="chart-filter-dot"
+              style={`--dot: ${dataset.color};`}
+              aria-hidden="true"
+            ></span>
+            {dataset.label}
+          </button>
+        ))}
+      </span>
+    )}
   </figcaption>
 
-  <div class="chart-canvas">
-    <canvas role="img" aria-label={title}></canvas>
+  {resolvedViews.length > 1 && (
+    <div class="chart-viewbar">
+      <span class="chart-view-label">视图</span>
+      <span class="chart-views" role="group" aria-label="切换图表视图">
+        {resolvedViews.map((view, index) => (
+          <button
+            type="button"
+            class="chart-view"
+            data-chart-view={index}
+            aria-pressed={index === 0}
+          >
+            {view.label}
+          </button>
+        ))}
+      </span>
+    </div>
+  )}
+
+  <div class="chart-scroll" style={wide ? `--chart-width: ${wide}px;` : undefined}>
+    <div class="chart-canvas">
+      <canvas role="img" aria-label={title}></canvas>
+    </div>
   </div>
 
   <noscript>
@@ -75,26 +143,63 @@ const formatValue = (value: number | undefined) =>
 
   <script type="application/json" data-chart-config set:html={chartConfig}></script>
 
+  {details.length > 0 && (
+    <div class="chart-detail" data-chart-detail hidden aria-live="polite">
+      {details.map((detail, index) => (
+        <section class="chart-detail-panel" data-chart-detail-panel={index} hidden>
+          <div class="chart-detail-head">
+            <span class="chart-detail-title">{detail.title ?? initialView.labels[index]}</span>
+            {detail.meta && <span class="chart-detail-meta">{detail.meta}</span>}
+            <button
+              type="button"
+              class="chart-detail-close"
+              data-chart-detail-close
+              aria-label="关闭引用列表"
+            >
+              收起
+            </button>
+          </div>
+          {detail.items.length > 0 ? (
+            <ul class="chart-quotes">
+              {detail.items.map((item) => (
+                <li>
+                  <p>{item.text}</p>
+                  {item.meta && <span class="chart-quote-meta">{item.meta}</span>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="chart-note">没有可显示的引用文本。</p>
+          )}
+        </section>
+      ))}
+    </div>
+  )}
+
   <details class="chart-data">
     <summary>数据表</summary>
-    <div class="chart-table">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">标签</th>
-            {datasets.map((dataset) => <th scope="col">{dataset.label}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {labels.map((label, row) => (
+    {resolvedViews.map((view, viewIndex) => (
+      <div class="chart-table" data-chart-table={viewIndex} hidden={viewIndex !== 0}>
+        <table>
+          <thead>
             <tr>
-              <th scope="row">{label}</th>
-              {datasets.map((dataset) => <td>{formatValue(dataset.data[row])}</td>)}
+              <th scope="col">标签</th>
+              {view.datasets.map((dataset) => <th scope="col">{dataset.label}</th>)}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {view.labels.map((label, row) => (
+              <tr>
+                <th scope="row">{label}</th>
+                {view.datasets.map((dataset) => (
+                  <td>{formatValue(dataset.data[row], view.valueSuffix ?? '')}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
   </details>
 
   {note && <p class="chart-note">{note}</p>}
@@ -105,16 +210,127 @@ const formatValue = (value: number | undefined) =>
 
   Chart.register(...registerables);
 
-  type ChartConfig = {
-    type: 'bar' | 'line';
+  type DatasetConfig = {
+    label: string;
+    data: number[];
+    color: string;
+  };
+
+  type ViewConfig = {
     labels: string[];
+    type: 'bar' | 'line' | 'pie';
+    horizontal: boolean;
     yLabel: string;
-    datasets: { label: string; data: number[]; color: string }[];
+    valueSuffix: string;
+    datasets: DatasetConfig[];
+  };
+
+  type ChartConfig = {
+    wide: boolean;
+    views: ViewConfig[];
   };
 
   const initialized = new WeakSet<HTMLElement>();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fontFamily = "'Helvetica Neue', Helvetica, Arial, 'Noto Sans CJK SC', sans-serif";
+
+  type ChartTheme = {
+    text: string;
+    grid: string;
+    border: string;
+    tooltipBg: string;
+    tooltipFg: string;
+  };
+
+  type ChartState = {
+    chart: Chart;
+    view: ViewConfig;
+  };
+
+  const chartStates = new WeakMap<HTMLElement, ChartState>();
+
+  const cssVar = (name: string) =>
+    getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  const readChartTheme = (): ChartTheme => ({
+    text: cssVar('--chart-text') || '#6f6b64',
+    grid: cssVar('--chart-grid') || 'rgba(217, 213, 204, .7)',
+    border: cssVar('--chart-border') || '#d9d5cc',
+    tooltipBg: cssVar('--chart-tooltip-bg') || '#0a0f0e',
+    tooltipFg: cssVar('--chart-tooltip-fg') || '#f7f6f1',
+  });
+
+  let chartTheme = readChartTheme();
+
+  const resolveColor = (color: string) => {
+    const match = color.match(/^var\((--[\w-]+)\)$/);
+    return match ? cssVar(match[1]) : color;
+  };
+
+  const valueLabels = {
+    id: 'valueLabels',
+    afterDatasetsDraw(chart: any) {
+      const enabled = chart.options.plugins?.valueLabels?.enabled;
+      if (!enabled || chart.config.type !== 'bar') return;
+
+      const horizontal = chart.options.indexAxis === 'y';
+      const ctx = chart.ctx;
+      ctx.save();
+      ctx.font = `10px ${fontFamily}`;
+      ctx.fillStyle = chartTheme.text;
+      ctx.textAlign = horizontal ? 'left' : 'center';
+      ctx.textBaseline = horizontal ? 'middle' : 'bottom';
+
+      chart.data.datasets.forEach((dataset: any, datasetIndex: number) => {
+        const meta = chart.getDatasetMeta(datasetIndex);
+        if (meta.hidden) return;
+
+        meta.data.forEach((element: any, index: number) => {
+          const value = dataset.data[index];
+          if (typeof value === 'number') {
+            ctx.fillText(
+              String(value),
+              horizontal ? element.x + 4 : element.x,
+              horizontal ? element.y : element.y - 4,
+            );
+          }
+        });
+      });
+
+      ctx.restore();
+    },
+  };
+
+  Chart.register(valueLabels);
+
+  function buildDatasets(view: ViewConfig) {
+    const isLine = view.type === 'line';
+    const isPie = view.type === 'pie';
+    const piePalette = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'];
+
+    return view.datasets.map((dataset) => {
+      const color = resolveColor(dataset.color);
+      const colors = isPie
+        ? view.labels.map((_, index) => resolveColor(piePalette[index % piePalette.length]))
+        : color;
+
+      return {
+        label: dataset.label,
+        data: dataset.data,
+        backgroundColor: colors,
+        borderColor: isPie ? resolveColor('var(--paper)') : color,
+        borderWidth: isPie ? 2 : isLine ? 1.5 : 0,
+        borderRadius: 0,
+        maxBarThickness: 36,
+        pointBackgroundColor: color,
+        pointBorderColor: color,
+        pointRadius: isLine ? 2 : 0,
+        pointHoverRadius: 4,
+        tension: 0,
+        fill: false,
+      };
+    });
+  }
 
   function initCharts() {
     document.querySelectorAll<HTMLElement>('[data-chart]').forEach((root) => {
@@ -131,42 +347,80 @@ const formatValue = (value: number | undefined) =>
         return;
       }
 
+      const initial = config.views[0];
+      if (!initial) return;
+
       Chart.getChart(canvas)?.destroy();
 
-      const datasets = config.datasets.map((dataset) => {
-        const isLine = config.type === 'line';
-        return {
-          label: dataset.label,
-          data: dataset.data,
-          backgroundColor: dataset.color,
-          borderColor: dataset.color,
-          borderWidth: isLine ? 1.5 : 0,
-          borderRadius: 0,
-          maxBarThickness: 36,
-          pointBackgroundColor: dataset.color,
-          pointBorderColor: dataset.color,
-          pointRadius: isLine ? 2 : 0,
-          pointHoverRadius: 4,
-          tension: 0.25,
-          fill: false,
-        };
-      });
+      let currentSuffix = initial.valueSuffix;
+
+      const valueScale = {
+        beginAtZero: true,
+        border: { display: false },
+        grid: { color: chartTheme.grid, drawTicks: false },
+        ticks: {
+          color: chartTheme.text,
+          font: { family: fontFamily, size: 11 },
+          padding: 8,
+          callback: (value: string | number) => `${value}${currentSuffix}`,
+        },
+        title: initial.yLabel
+          ? {
+              display: true,
+              text: initial.yLabel,
+              color: chartTheme.text,
+              font: { family: fontFamily, size: 11 },
+            }
+          : { display: false },
+      };
+
+      const categoryScale = {
+        grid: { display: false },
+        border: { color: chartTheme.border },
+        ticks: {
+          color: chartTheme.text,
+          font: { family: fontFamily, size: 11 },
+          maxRotation: initial.horizontal ? 0 : config.wide ? 45 : 0,
+          minRotation: initial.horizontal ? 0 : config.wide ? 45 : 0,
+          autoSkip: !initial.horizontal && !config.wide,
+        },
+      };
 
       const chart = new Chart(canvas, {
-        type: config.type,
-        data: { labels: config.labels, datasets },
+        type: initial.type,
+        data: { labels: initial.labels, datasets: buildDatasets(initial) },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          indexAxis: initial.type === 'bar' && initial.horizontal ? 'y' : 'x',
+          layout: initial.horizontal
+            ? { padding: { right: 28 } }
+            : config.wide
+              ? { padding: { top: 28, right: 8 } }
+              : undefined,
           animation: reducedMotion ? false : { duration: 320 },
-          interaction: { mode: 'index', intersect: false },
+          interaction:
+            initial.type === 'pie'
+              ? { mode: 'nearest', intersect: true }
+              : { mode: 'index', intersect: false },
           plugins: {
-            legend: { display: false },
+            legend: {
+              display: initial.type === 'pie',
+              position: 'bottom',
+              labels: {
+                color: chartTheme.text,
+                font: { family: fontFamily, size: 12 },
+                boxWidth: 10,
+                boxHeight: 10,
+                padding: 16,
+              },
+            },
+            valueLabels: { enabled: Boolean(config.wide) && initial.type === 'bar' },
             tooltip: {
-              backgroundColor: '#0a0f0e',
-              titleColor: '#f7f6f1',
-              bodyColor: '#f7f6f1',
-              borderColor: '#0a0f0e',
+              backgroundColor: chartTheme.tooltipBg,
+              titleColor: chartTheme.tooltipFg,
+              bodyColor: chartTheme.tooltipFg,
+              borderColor: chartTheme.tooltipBg,
               borderWidth: 0,
               cornerRadius: 0,
               padding: 10,
@@ -176,44 +430,132 @@ const formatValue = (value: number | undefined) =>
               titleFont: { family: fontFamily, size: 12 },
               bodyFont: { family: fontFamily, size: 12 },
               callbacks: {
-                label: (context) => `${context.dataset.label}: ${context.formattedValue}`,
-              },
-            },
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              border: { color: '#d9d5cc' },
-              ticks: {
-                color: '#6f6b64',
-                font: { family: fontFamily, size: 11 },
-                maxRotation: 0,
-                autoSkip: true,
-              },
-            },
-            y: {
-              beginAtZero: true,
-              border: { display: false },
-              grid: { color: 'rgba(217, 213, 204, 0.7)', drawTicks: false },
-              ticks: {
-                color: '#6f6b64',
-                font: { family: fontFamily, size: 11 },
-                padding: 8,
-              },
-              title: config.yLabel
-                ? {
-                    display: true,
-                    text: config.yLabel,
-                    color: '#6f6b64',
-                    font: { family: fontFamily, size: 11 },
+                label: (context: any) => {
+                  const value = `${context.formattedValue}${currentSuffix}`;
+                  if (context.chart.config.type === 'pie') {
+                    const total = (context.dataset.data as number[]).reduce(
+                      (sum, item) => sum + Number(item),
+                      0,
+                    );
+                    const percent = total ? ((Number(context.raw) / total) * 100).toFixed(1) : '0.0';
+                    return `${context.label}: ${value} (${percent}%)`;
                   }
-                : { display: false },
+                  return `${context.dataset.label}: ${value}`;
+                },
+              },
             },
-          },
+          } as any,
+          scales:
+            initial.type === 'pie'
+              ? {}
+              : initial.horizontal
+                ? { x: valueScale, y: categoryScale }
+                : { x: categoryScale, y: valueScale },
         },
       });
 
       initialized.add(root);
+      chartStates.set(root, { chart, view: initial });
+
+      const detailRoot = root.querySelector<HTMLElement>('[data-chart-detail]');
+      if (detailRoot) {
+        const detailPanels = detailRoot.querySelectorAll<HTMLElement>('[data-chart-detail-panel]');
+
+        const showDetail = (index: number, scroll = false) => {
+          const panel = detailPanels[index];
+          if (!panel) return;
+
+          detailPanels.forEach((item, panelIndex) => {
+            item.hidden = panelIndex !== index;
+          });
+          detailRoot.dataset.active = String(index);
+
+          if (detailRoot.hidden) {
+            detailRoot.hidden = false;
+            if (scroll) {
+              detailRoot.scrollIntoView({
+                block: 'nearest',
+                behavior: reducedMotion ? 'auto' : 'smooth',
+              });
+            }
+          }
+        };
+
+        const detailIndexAt = (event: MouseEvent) => {
+          const points = chart.getElementsAtEventForMode(
+            event,
+            'nearest',
+            { intersect: true },
+            true,
+          );
+          const index = points[0]?.index;
+          return typeof index === 'number' ? index : null;
+        };
+
+        canvas.addEventListener('mousemove', (event) => {
+          const index = detailIndexAt(event);
+          if (index !== null) showDetail(index, false);
+        });
+
+        canvas.addEventListener('click', (event) => {
+          const index = detailIndexAt(event);
+          if (index !== null) showDetail(index, true);
+        });
+
+        detailRoot.addEventListener('click', (event) => {
+          if ((event.target as HTMLElement).closest('[data-chart-detail-close]')) {
+            detailRoot.hidden = true;
+            delete detailRoot.dataset.active;
+          }
+        });
+      }
+
+      const viewButtons = root.querySelectorAll<HTMLButtonElement>('[data-chart-view]');
+      const viewTables = root.querySelectorAll<HTMLElement>('[data-chart-table]');
+
+      const applyView = (index: number) => {
+        const view = config.views[index];
+        if (!view) return;
+
+        currentSuffix = view.valueSuffix;
+        (chart.config as unknown as { type: 'bar' | 'line' | 'pie' }).type = view.type;
+        chart.data.labels = view.labels;
+        chart.data.datasets = buildDatasets(view);
+        chartStates.set(root, { chart, view });
+
+        const valueAxis = view.horizontal ? chart.options.scales?.x : chart.options.scales?.y;
+        if (valueAxis) {
+          valueAxis.title = view.yLabel
+            ? {
+                display: true,
+                text: view.yLabel,
+                color: chartTheme.text,
+                font: { family: fontFamily, size: 11 },
+              }
+            : { display: false };
+        }
+
+        chart.update();
+
+        viewButtons.forEach((button) => {
+          button.setAttribute('aria-pressed', String(Number(button.dataset.chartView) === index));
+        });
+
+        viewTables.forEach((table) => {
+          table.hidden = Number(table.dataset.chartTable) !== index;
+        });
+
+        root.querySelectorAll<HTMLButtonElement>('[data-chart-series]').forEach((button) => {
+          button.setAttribute('aria-pressed', 'true');
+        });
+      };
+
+      viewButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const index = Number(button.dataset.chartView);
+          if (Number.isInteger(index)) applyView(index);
+        });
+      });
 
       root.querySelectorAll<HTMLButtonElement>('[data-chart-series]').forEach((button) => {
         button.addEventListener('click', () => {
@@ -227,6 +569,47 @@ const formatValue = (value: number | undefined) =>
       });
     });
   }
+
+  function refreshChartTheme() {
+    chartTheme = readChartTheme();
+
+    document.querySelectorAll<HTMLElement>('[data-chart]').forEach((root) => {
+      const state = chartStates.get(root);
+      if (!state) return;
+
+      const { chart, view } = state;
+      chart.data.datasets = buildDatasets(view);
+
+      const tooltip = chart.options.plugins?.tooltip as any;
+      if (tooltip) {
+        tooltip.backgroundColor = chartTheme.tooltipBg;
+        tooltip.titleColor = chartTheme.tooltipFg;
+        tooltip.bodyColor = chartTheme.tooltipFg;
+        tooltip.borderColor = chartTheme.tooltipBg;
+      }
+
+      const legend = chart.options.plugins?.legend as any;
+      if (legend?.labels) legend.labels.color = chartTheme.text;
+
+      const scales = chart.options.scales as any;
+      for (const axis of ['x', 'y'] as const) {
+        const scale = scales?.[axis];
+        if (!scale) continue;
+        if (scale.ticks) scale.ticks.color = chartTheme.text;
+        if (scale.border) scale.border.color = chartTheme.border;
+        if (scale.grid) scale.grid.color = chartTheme.grid;
+        if (scale.title) scale.title.color = chartTheme.text;
+      }
+
+      root.querySelectorAll<HTMLButtonElement>('[data-chart-series]').forEach((button) => {
+        button.setAttribute('aria-pressed', 'true');
+      });
+
+      chart.update('none');
+    });
+  }
+
+  document.addEventListener('themechange', refreshChartTheme);
 
   document.addEventListener('astro:page-load', initCharts);
   if (document.readyState === 'loading') {

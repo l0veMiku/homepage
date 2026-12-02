@@ -424,6 +424,11 @@ function initComments(signal: AbortSignal) {
   const container = document.querySelector<HTMLElement>('[data-comments]');
   if (!container || container.dataset.loaded === 'true') return;
 
+  const lightTheme = container.dataset.themeLight ?? 'light';
+  const darkTheme = container.dataset.themeDark ?? 'dark';
+  const theme = () =>
+    document.documentElement.dataset.theme === 'dark' ? darkTheme : lightTheme;
+
   const script = document.createElement('script');
   script.src = 'https://giscus.app/client.js';
   script.async = true;
@@ -439,7 +444,6 @@ function initComments(signal: AbortSignal) {
     'data-reactions-enabled',
     'data-emit-metadata',
     'data-input-position',
-    'data-theme',
     'data-lang',
     'data-loading',
   ];
@@ -449,8 +453,20 @@ function initComments(signal: AbortSignal) {
     if (value) script.setAttribute(name, value);
   });
 
+  script.setAttribute('data-theme', theme());
+
   container.dataset.loaded = 'true';
   container.appendChild(script);
+
+  const syncGiscusTheme = () => {
+    const iframe = container.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+    iframe?.contentWindow?.postMessage(
+      { giscus: { setConfig: { theme: theme() } } },
+      'https://giscus.app',
+    );
+  };
+
+  document.addEventListener('themechange', syncGiscusTheme, { signal });
 
   signal.addEventListener('abort', () => {
     container.replaceChildren();
