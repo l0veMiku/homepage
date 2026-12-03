@@ -2,34 +2,63 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import Chart from '../components/Chart.astro';
+import visits from '../data/visits.json';
 
-const endpoint = 'https://home39miku.goatcounter.com/';
+const first = visits.labels[0];
+const last = visits.labels[visits.labels.length - 1];
+const updated = new Date(visits.updated).toLocaleString('zh-CN', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 ---
 
 <BaseLayout
   title="访问统计"
-  description="江无没有月站点访问统计，按日查看页面浏览量与来源。"
+  description="江无没有月站点最近几天的浏览量曲线。"
 >
   <SiteHeader />
   <main class="wrap page stats-page">
     <header class="page-intro" data-reveal>
       <p class="eyebrow">Stats / GoatCounter</p>
       <h1>访问统计</h1>
-      <p class="lede">按日查看站点浏览量和访问来源。统计由 GoatCounter 提供，不使用 Cookie 跟踪个人。</p>
+      <p class="lede">最近几天的站点浏览量。统计由 GoatCounter 提供，不使用 Cookie 跟踪个人。</p>
     </header>
 
-    <div class="stats-frame">
-      <iframe
-        src={endpoint}
-        title="GoatCounter 访问统计"
-        loading="lazy"
-        referrerpolicy="no-referrer"
-      ></iframe>
+    <section class="stats-summary" aria-label="访问统计摘要">
+      <div class="stats-cell">
+        <span class="stats-value">{visits.total}</span>
+        <span class="stats-label">最近 {visits.labels.length} 天浏览量</span>
+      </div>
+      <div class="stats-cell">
+        <span class="stats-value">{first.slice(5)} — {last.slice(5)}</span>
+        <span class="stats-label">统计窗口</span>
+      </div>
+      <div class="stats-cell">
+        <span class="stats-value stats-value-small">{updated}</span>
+        <span class="stats-label">数据更新</span>
+      </div>
+    </section>
+
+    <div class="stats-chart">
+      <Chart
+        title="每日浏览量"
+        type="line"
+        labels={visits.labels}
+        series={[{ label: '浏览量', data: visits.pageviews }]}
+        height={340}
+        yLabel="浏览量"
+        note="GoatCounter 公开面板只提供最近 8 天；本站每天构建时刷新一次。"
+      />
     </div>
 
-    <p class="stats-note">
-      <a class="inline-link" href={endpoint} target="_blank" rel="noreferrer">在新窗口打开统计</a>
-      · 数据从部署后的真实访问开始累计。
+    <p class="stats-source">
+      数据来源：<a class="inline-link" href="https://home39miku.goatcounter.com/" target="_blank" rel="noreferrer">GoatCounter</a>
+      · 公开面板的窗口固定为最近 8 天；不是独立访客数列表。
     </p>
   </main>
   <SiteFooter />
@@ -40,31 +69,76 @@ const endpoint = 'https://home39miku.goatcounter.com/';
     padding-bottom: 80px;
   }
 
-  .stats-frame {
-    height: min(1180px, 82vh);
-    margin-top: 40px;
-    border: 1px solid var(--rule);
-    background: var(--paper);
-    overflow: hidden;
+  .stats-page .page-intro {
+    max-width: 760px;
+    margin-inline: auto;
   }
 
-  .stats-frame iframe {
+  .stats-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 760px;
+    margin: 40px auto 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stats-cell {
+    padding: 18px 0;
+  }
+
+  .stats-cell + .stats-cell {
+    padding-left: 20px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .stats-value {
     display: block;
-    width: 100%;
-    height: 100%;
-    border: 0;
+    color: var(--black);
+    font-size: 26px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
   }
 
-  .stats-note {
-    margin: 16px 0 0;
+  .stats-value-small {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .stats-label {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .stats-chart {
+    max-width: 760px;
+    margin: 40px auto 0;
+  }
+
+  .stats-source {
+    max-width: 760px;
+    margin: 18px auto 0;
     color: var(--muted);
     font-size: 12px;
+    line-height: 1.6;
   }
 
   @media (max-width: 640px) {
-    .stats-frame {
-      height: 1050px;
-      margin-top: 28px;
+    .stats-summary {
+      grid-template-columns: 1fr;
+    }
+
+    .stats-cell + .stats-cell {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .stats-value {
+      font-size: 22px;
     }
   }
 </style>

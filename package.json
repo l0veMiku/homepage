@@ -8,13 +8,14 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "npm run generate:music",
+    "prebuild": "npm run generate:music && npm run fetch:visits",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
     "generate:music": "node scripts/generate-music.mjs",
     "generate:summaries": "tsx src/scripts/generateSummaries.ts",
-    "generate:summaries:force": "tsx src/scripts/generateSummaries.ts --force"
+    "generate:summaries:force": "tsx src/scripts/generateSummaries.ts --force",
+    "fetch:visits": "node scripts/fetch-visits.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
