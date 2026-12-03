@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+const endpoint = 'https://home39miku.goatcounter.com/';
+---
+
+<BaseLayout
+  title="访问统计"
+  description="江无没有月站点访问统计，按日查看页面浏览量与来源。"
+>
+  <SiteHeader />
+  <main class="wrap page stats-page">
+    <header class="page-intro" data-reveal>
+      <p class="eyebrow">Stats / GoatCounter</p>
+      <h1>访问统计</h1>
+      <p class="lede">按日查看站点浏览量和访问来源。统计由 GoatCounter 提供，不使用 Cookie 跟踪个人。</p>
+    </header>
+
+    <div class="stats-frame">
+      <iframe
+        src={endpoint}
+        title="GoatCounter 访问统计"
+        loading="lazy"
+        referrerpolicy="no-referrer"
+      ></iframe>
+    </div>
+
+    <p class="stats-note">
+      <a class="inline-link" href={endpoint} target="_blank" rel="noreferrer">在新窗口打开统计</a>
+      · 数据从部署后的真实访问开始累计。
+    </p>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .stats-page {
+    padding-bottom: 80px;
+  }
+
+  .stats-frame {
+    height: min(1180px, 82vh);
+    margin-top: 40px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    overflow: hidden;
+  }
+
+  .stats-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .stats-note {
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .stats-frame {
+      height: 1050px;
+      margin-top: 28px;
+    }
+  }
+</style>

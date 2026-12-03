@@ -77,6 +77,14 @@ const personSchema = {
         } catch {
           document.documentElement.classList.add('js');
         }
+
+        if (!['localhost', '127.0.0.1', '::1'].includes(location.hostname)) {
+          const script = document.createElement('script');
+          script.async = true;
+          script.src = 'https://gc.zgo.at/count.js';
+          script.setAttribute('data-goatcounter', 'https://home39miku.goatcounter.com/count');
+          document.head.appendChild(script);
+        }
       })();
     </script>
   </head>
