@@ -24,9 +24,7 @@ const updated = new Date(visits.updated).toLocaleString('zh-CN', {
   <SiteHeader />
   <main class="wrap page stats-page">
     <header class="page-intro" data-reveal>
-      <p class="eyebrow">Stats / GoatCounter</p>
       <h1>访问统计</h1>
-      <p class="lede">最近几天的站点浏览量。统计由 GoatCounter 提供，不使用 Cookie 跟踪个人。</p>
     </header>
 
     <section class="stats-summary" aria-label="访问统计摘要">
@@ -46,20 +44,14 @@ const updated = new Date(visits.updated).toLocaleString('zh-CN', {
 
     <div class="stats-chart">
       <Chart
-        title="每日浏览量"
+        title="最近 30 天每日浏览量"
         type="line"
         labels={visits.labels}
         series={[{ label: '浏览量', data: visits.pageviews }]}
         height={340}
         yLabel="浏览量"
-        note="GoatCounter 公开面板只提供最近 8 天；本站每天构建时刷新一次。"
       />
     </div>
-
-    <p class="stats-source">
-      数据来源：<a class="inline-link" href="https://home39miku.goatcounter.com/" target="_blank" rel="noreferrer">GoatCounter</a>
-      · 公开面板的窗口固定为最近 8 天；不是独立访客数列表。
-    </p>
   </main>
   <SiteFooter />
 </BaseLayout>
@@ -116,14 +108,6 @@ const updated = new Date(visits.updated).toLocaleString('zh-CN', {
   .stats-chart {
     max-width: 760px;
     margin: 40px auto 0;
-  }
-
-  .stats-source {
-    max-width: 760px;
-    margin: 18px auto 0;
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.6;
   }
 
   @media (max-width: 640px) {
