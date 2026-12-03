@@ -508,5 +508,9 @@ if (!motionWindow.__homepageMotion) {
   motionWindow.__homepageMotion = true;
   document.addEventListener('astro:page-load', onPageLoad);
 
-  if (document.readyState === 'complete') onPageLoad();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onPageLoad, { once: true });
+  } else {
+    onPageLoad();
+  }
 }
