@@ -1,8 +1,20 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
-const url = 'https://home39miku.goatcounter.com/';
+const base = 'https://home39miku.goatcounter.com/';
 const out = 'src/data/visits.json';
+const windowDays = 30;
+
+const today = new Date();
+const labels = [];
+for (let i = windowDays - 1; i >= 0; i--) {
+  const date = new Date(today);
+  date.setUTCDate(date.getUTCDate() - i);
+  labels.push(date.toISOString().slice(0, 10));
+}
+const start = labels[0];
+const end = labels[labels.length - 1];
+const url = `${base}?period-start=${start}&period-end=${end}`;
 
 const decode = (value) =>
   value
@@ -42,18 +54,13 @@ try {
     }
   }
 
-  if (charts === 0 || days.size === 0) {
-    console.warn('[visits] no public data; keeping existing visits.json');
-    process.exit(0);
-  }
-
-  const labels = [...days.keys()].sort();
   const pageviews = labels.map((day) => days.get(day) ?? 0);
   const total = pageviews.reduce((sum, count) => sum + count, 0);
 
   const data = {
     updated: new Date().toISOString(),
     source: 'GoatCounter public dashboard',
+    windowDays,
     labels,
     pageviews,
     total,
