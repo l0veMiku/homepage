@@ -313,19 +313,20 @@ const formatValue = (value: number | undefined, suffix = '') =>
       const colors = isPie
         ? view.labels.map((_, index) => resolveColor(piePalette[index % piePalette.length]))
         : color;
+      const denseLine = isLine && view.labels.length > 60;
 
       return {
         label: dataset.label,
         data: dataset.data,
         backgroundColor: colors,
         borderColor: isPie ? resolveColor('var(--paper)') : color,
-        borderWidth: isPie ? 2 : isLine ? 1.5 : 0,
+        borderWidth: isPie ? 2 : isLine ? 2 : 0,
         borderRadius: 0,
         maxBarThickness: 36,
         pointBackgroundColor: color,
         pointBorderColor: color,
-        pointRadius: isLine ? 2 : 0,
-        pointHoverRadius: 4,
+        pointRadius: denseLine ? 0 : isLine ? 2 : 0,
+        pointHoverRadius: denseLine ? 3 : 4,
         tension: 0,
         fill: false,
       };
