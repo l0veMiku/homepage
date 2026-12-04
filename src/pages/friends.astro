@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Comments from '../components/Comments.astro';
-import { friends } from '../data/friends';
+import { friendInfo, friends } from '../data/friends';
 
 const friendFormat = `site: 你的站点名称
 url: https://your-site.com/
@@ -11,6 +11,13 @@ owner: 你的昵称
 desc: 一句话介绍
 image: https://your-site.com/avatar.jpg
 color: "#ffc0cb"`;
+
+const selfFormat = `site: ${friendInfo.site}
+url: ${friendInfo.url}
+owner: ${friendInfo.owner}
+desc: ${friendInfo.desc}
+image: ${friendInfo.image}
+color: "${friendInfo.color}"`;
 ---
 
 <BaseLayout
@@ -57,13 +64,27 @@ color: "#ffc0cb"`;
       <p class="friends-empty">暂时还没有友链，欢迎在下方申请。</p>
     )}
 
+    <section class="friend-self">
+      <div class="friend-self-head">
+        <div>
+          <h2>本站信息</h2>
+          <p>交换友链时，直接复制这一段。</p>
+        </div>
+        <button type="button" class="copy-button" data-copy-target="[data-friend-self-format]">复制信息</button>
+      </div>
+      <div class="friend-self-body">
+        <img class="friend-self-avatar" src={friendInfo.image} alt={friendInfo.site} width="64" height="64" loading="lazy" />
+        <pre class="friend-format" data-friend-self-format>{selfFormat}</pre>
+      </div>
+    </section>
+
     <section class="friend-apply">
       <div class="friend-apply-head">
         <div>
           <h2>申请友链</h2>
           <p>在下方评论区留下站点信息，格式如下：</p>
         </div>
-        <button type="button" class="copy-button" data-copy-friends>复制格式</button>
+        <button type="button" class="copy-button" data-copy-target="[data-friend-format]">复制格式</button>
       </div>
       <pre class="friend-format" data-friend-format>{friendFormat}</pre>
     </section>
@@ -76,16 +97,18 @@ color: "#ffc0cb"`;
 </BaseLayout>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>('[data-copy-friends]');
-  const format = document.querySelector<HTMLElement>('[data-friend-format]');
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-target]')) {
+    const target = document.querySelector<HTMLElement>(button.dataset.copyTarget ?? '');
+    if (!target) continue;
 
-  if (button && format) {
+    const label = button.textContent;
+
     button.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(format.textContent ?? '');
+        await navigator.clipboard.writeText(target.textContent ?? '');
         button.textContent = '已复制';
         window.setTimeout(() => {
-          button.textContent = '复制格式';
+          button.textContent = label;
         }, 1800);
       } catch {
         button.textContent = '复制失败';
@@ -224,6 +247,51 @@ color: "#ffc0cb"`;
     transform: none;
   }
 
+  .friend-self {
+    max-width: 760px;
+    margin: 48px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .friend-self-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .friend-self h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .friend-self p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .friend-self-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .friend-self-avatar {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--rule);
+    object-fit: cover;
+  }
+
+  .friend-self-body .friend-format {
+    flex: 1;
+    margin: 0;
+  }
+
   .friend-apply {
     max-width: 760px;
     margin: 64px auto 0;
@@ -294,7 +362,52 @@ color: "#ffc0cb"`;
       margin-top: 28px;
     }
 
-    .friend-apply {
+    .friend-self {
+    max-width: 760px;
+    margin: 48px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .friend-self-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .friend-self h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .friend-self p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .friend-self-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .friend-self-avatar {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--rule);
+    object-fit: cover;
+  }
+
+  .friend-self-body .friend-format {
+    flex: 1;
+    margin: 0;
+  }
+
+  .friend-apply {
       margin-top: 48px;
     }
 
