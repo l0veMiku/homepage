@@ -10,7 +10,7 @@ export interface FriendLink {
 export const friendInfo: FriendLink = {
   site: '江无没有月',
   url: 'https://39miku.space',
-  owner: '江无',
+  owner: '江无没有月',
   desc: '愿风有雨花有诗，愿江有月木有枝',
   image: 'https://home.39miku.space/miku-mark.webp',
   color: '#0e7c74',
