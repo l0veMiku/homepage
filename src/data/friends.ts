@@ -16,4 +16,13 @@ export const friendInfo: FriendLink = {
   color: '#0e7c74',
 };
 
-export const friends: FriendLink[] = [];
+export const friends: FriendLink[] = [
+  {
+    site: 'Liushenwuzhu-Alpaca 的 Blog',
+    url: 'https://liushenwuzhu-alpaca.github.io',
+    owner: 'Liushenwuzhu-Alpaca',
+    desc: 'Liushenwuzhu-Alpaca 的个人博客，记录计算机专业学习、项目实践与日常思考。',
+    image: 'https://liushenwuzhu-alpaca.github.io/avatar.jpg',
+    color: '#7aa2c8',
+  },
+];
