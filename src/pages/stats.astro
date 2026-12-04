@@ -15,6 +15,12 @@ const updated = new Date(visits.updated).toLocaleString('zh-CN', {
   hour: '2-digit',
   minute: '2-digit',
 });
+
+let running = Math.max(0, (visits.allTime ?? visits.total) - visits.total);
+const cumulative = visits.pageviews.map((value) => {
+  running += value;
+  return running;
+});
 ---
 
 <BaseLayout
@@ -56,6 +62,17 @@ const updated = new Date(visits.updated).toLocaleString('zh-CN', {
         yLabel="浏览量"
       />
     </div>
+
+    <div class="stats-chart">
+      <Chart
+        title="累计浏览量"
+        type="line"
+        labels={visits.labels}
+        series={[{ label: '累计浏览量', data: cumulative }]}
+        height={340}
+        yLabel="浏览量"
+      />
+    </div>
   </main>
   <SiteFooter />
 </BaseLayout>
@@ -68,6 +85,10 @@ const updated = new Date(visits.updated).toLocaleString('zh-CN', {
   .stats-page .page-intro {
     max-width: 760px;
     margin-inline: auto;
+  }
+
+  .stats-chart + .stats-chart {
+    margin-top: 40px;
   }
 
   .stats-summary {
