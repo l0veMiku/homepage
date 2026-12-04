@@ -1,0 +1,306 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Comments from '../components/Comments.astro';
+import { friends } from '../data/friends';
+
+const friendFormat = `site: 你的站点名称
+url: https://your-site.com/
+owner: 你的昵称
+desc: 一句话介绍
+image: https://your-site.com/avatar.jpg
+color: "#ffc0cb"`;
+---
+
+<BaseLayout
+  title="友链"
+  description="江无没有月的友情链接，欢迎交换。"
+>
+  <SiteHeader />
+  <main class="wrap page friends-page">
+    <header class="page-intro" data-reveal>
+      <p class="eyebrow">Friends / Links</p>
+      <h1>友链</h1>
+      <p class="lede">一些长期阅读的站点。欢迎交换友链。</p>
+    </header>
+
+    {friends.length > 0 ? (
+      <section class="friends-grid" aria-label="友情链接">
+        {friends.map((friend) => (
+          <a
+            class="friend-card"
+            href={friend.url}
+            target="_blank"
+            rel="noreferrer"
+            style={`--friend-color: ${friend.color ?? '#ffc0cb'}`}
+          >
+            <span class="friend-avatar" aria-hidden="true">
+              <span class="friend-fallback">{friend.owner.slice(0, 1)}</span>
+              {friend.image && (
+                <img
+                  src={friend.image}
+                  alt=""
+                  loading="lazy"
+                  onerror="this.style.display='none'"
+                />
+              )}
+            </span>
+            <span class="friend-site">{friend.site}</span>
+            <strong class="friend-owner">{friend.owner}</strong>
+            <span class="friend-desc">{friend.desc}</span>
+            <span class="friend-arrow" aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </section>
+    ) : (
+      <p class="friends-empty">暂时还没有友链，欢迎在下方申请。</p>
+    )}
+
+    <section class="friend-apply">
+      <div class="friend-apply-head">
+        <div>
+          <h2>申请友链</h2>
+          <p>在下方评论区留下站点信息，格式如下：</p>
+        </div>
+        <button type="button" class="copy-button" data-copy-friends>复制格式</button>
+      </div>
+      <pre class="friend-format" data-friend-format>{friendFormat}</pre>
+    </section>
+
+    <div class="friends-comments">
+      <Comments />
+    </div>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-copy-friends]');
+  const format = document.querySelector<HTMLElement>('[data-friend-format]');
+
+  if (button && format) {
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(format.textContent ?? '');
+        button.textContent = '已复制';
+        window.setTimeout(() => {
+          button.textContent = '复制格式';
+        }, 1800);
+      } catch {
+        button.textContent = '复制失败';
+      }
+    });
+  }
+</script>
+
+<style>
+  .friends-page {
+    padding-bottom: 80px;
+  }
+
+  .friends-page .page-intro {
+    max-width: 760px;
+    margin-inline: auto;
+  }
+
+  .friends-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+    max-width: 1100px;
+    margin: 40px auto 0;
+  }
+
+  .friends-empty {
+    max-width: 760px;
+    margin: 40px auto 0;
+    padding: 20px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .friend-card {
+    --friend-color: #ffc0cb;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 210px;
+    padding: 20px;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--black);
+    text-decoration: none;
+    transition: border-color 180ms ease-out, transform 180ms ease-out, box-shadow 180ms ease-out;
+  }
+
+  .friend-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--friend-color);
+  }
+
+  .friend-card:hover {
+    border-color: var(--friend-color);
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--friend-color) 18%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .friend-avatar {
+    position: relative;
+    display: block;
+    width: 56px;
+    height: 56px;
+    margin-top: 6px;
+    overflow: hidden;
+    border: 3px solid var(--paper);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--friend-color) 70%, var(--paper));
+    box-shadow: 0 0 0 1px var(--rule);
+  }
+
+  .friend-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .friend-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--paper);
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .friend-site {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .friend-owner {
+    margin-top: 3px;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  .friend-desc {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.65;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .friend-arrow {
+    position: absolute;
+    right: 18px;
+    bottom: 16px;
+    color: var(--friend-color);
+    font-size: 15px;
+    opacity: 0;
+    transform: translate(-3px, 3px);
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+  }
+
+  .friend-card:hover .friend-arrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  .friend-apply {
+    max-width: 760px;
+    margin: 64px auto 0;
+    padding-top: 26px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .friend-apply-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .friend-apply h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .friend-apply p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .copy-button {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .copy-button:hover {
+    border-color: var(--black);
+    color: var(--black);
+  }
+
+  .friend-format {
+    margin: 18px 0 0;
+    padding: 16px;
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre;
+  }
+
+  .friends-comments {
+    max-width: 760px;
+    margin: 64px auto 0;
+  }
+
+  .friends-comments :global(.comments) {
+    max-width: none;
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  @media (max-width: 640px) {
+    .friends-grid {
+      grid-template-columns: 1fr;
+      margin-top: 28px;
+    }
+
+    .friend-apply {
+      margin-top: 48px;
+    }
+
+    .friend-apply-head {
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+</style>
