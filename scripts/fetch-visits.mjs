@@ -56,6 +56,8 @@ try {
 
   const pageviews = labels.map((day) => days.get(day) ?? 0);
   const total = pageviews.reduce((sum, count) => sum + count, 0);
+  const allTimeMatch = html.match(/<span class="hide js-total">(\d+)<\/span>/);
+  const allTime = allTimeMatch ? Number(allTimeMatch[1]) : total;
 
   const data = {
     updated: new Date().toISOString(),
@@ -64,6 +66,7 @@ try {
     labels,
     pageviews,
     total,
+    allTime,
   };
 
   writeFileSync(out, `${JSON.stringify(data, null, 2)}\n`);
