@@ -414,7 +414,7 @@ const { projects } = Astro.props;
   .digital-scene[data-static="true"] .scene-stage { height: 82svh; }
 
   @media (max-width: 760px) {
-    .scene-stage { min-height: 700px; }
+    .scene-stage { min-height: 100svh; }
     .scene-topline { top: 22px; font-size: 8px; }
     .scene-topline span:last-child { display: none; }
     .scene-fallback {
@@ -431,8 +431,11 @@ const { projects } = Astro.props;
       width: calc(100% - 48px);
     }
     .scene-copy h1 { font-size: clamp(48px, 14vw, 64px); }
+    .scene-copy h2 { font-size: 44px; }
+    .scene-project-heading { gap: 12px; }
+    .scene-project-mark { width: 48px; height: 48px; }
     .scene-lede { margin: 18px 0 22px; font-size: 14px; }
-    .scene-bottomline { bottom: 82px; right: 24px; font-size: 8px; }
+    .scene-bottomline { bottom: 82px; right: 88px; font-size: 8px; }
   }
 
   @media (prefers-reduced-motion: reduce) {

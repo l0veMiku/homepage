@@ -412,10 +412,10 @@ const digits = Array.from(config.mega);
   .message-scene[data-static="true"] .message-footer { position: static; margin-top: 32px; }
 
   @media (max-width: 760px) {
-    .message-stage { min-height: 720px; }
+    .message-stage { min-height: 100svh; }
     .message-topline { top: 20px; font-size: 8px; }
     .message-topline span:last-child { display: none; }
-    .message-footer { bottom: 78px; right: 24px; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 8px; }
+    .message-footer { bottom: 74px; right: 24px; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 8px; }
     .message-progress { width: 100%; }
     .message-mega { font-size: clamp(96px, 25vw, 150px); }
     .message-title { font-size: 13px; }
@@ -423,7 +423,14 @@ const digits = Array.from(config.mega);
     .message-poem p { font-size: 30px; }
     .message-split { gap: 36px; }
     .message-split b { font-size: 38px; }
-    .message-strata { display: none; }
+    .message-strata {
+      display: flex;
+      left: 24px;
+      right: 24px;
+      bottom: 190px;
+      height: 52px;
+      gap: 2px;
+    }
     .message-meta { gap: 10px; }
   }
 

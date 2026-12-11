@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 interface SceneProject {
   title: string;
@@ -104,7 +105,7 @@ let cleanup: Cleanup | null = null;
 let initVersion = 0;
 
 async function createScene(root: HTMLElement): Promise<Cleanup> {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.innerWidth < 760) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.dataset.static = 'true';
     return () => {};
   }
@@ -123,6 +124,7 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
   const controller = new AbortController();
   const { signal } = controller;
   const count = projects.length;
+  const scrollStep = window.innerWidth < 760 ? 100 : 150;
   const images = await Promise.all([
     loadImage('/miku-mark.webp'),
     ...projects.map((project) => loadImage(project.screenshot)),
@@ -133,7 +135,10 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
     canvas,
     alpha: true,
     antialias: true,
-    dpr: Math.min(window.devicePixelRatio || 1, window.innerWidth > 2000 ? 1 : 1.5),
+    dpr: Math.min(
+      window.devicePixelRatio || 1,
+      window.innerWidth < 760 ? 1.25 : window.innerWidth > 2000 ? 1 : 1.5,
+    ),
     powerPreference: 'high-performance',
   });
   const gl = renderer.gl;
@@ -184,11 +189,13 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
     const narrow = stage.clientWidth < 1050;
     return {
       narrow,
-      zltX: narrow ? 0.55 : 0.72,
-      zltScale: narrow ? 0.76 : 0.98,
-      projectX: narrow ? 0.5 : 0.78,
-      projectScaleX: narrow ? 1.0 : 1.18,
-      projectScaleY: narrow ? 0.67 : 0.79,
+      zltX: narrow ? 0 : 0.72,
+      zltY: narrow ? 0.55 : 0,
+      zltScale: narrow ? 0.46 : 0.98,
+      projectX: narrow ? 0 : 0.78,
+      projectY: narrow ? 0.55 : 0,
+      projectScaleX: narrow ? 0.38 : 1.18,
+      projectScaleY: narrow ? 0.25 : 0.79,
     };
   };
 
@@ -197,14 +204,14 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
     renderer.setSize(rect.width, rect.height);
     camera.perspective({ aspect: rect.width / rect.height });
     const base = layout();
-    zlt.position.set(base.zltX, base.narrow ? -0.1 : 0, 0);
+    zlt.position.set(base.zltX, base.zltY, 0);
     zlt.scale.set(base.zltScale, base.zltScale, 1);
     projectMeshes.forEach((mesh, index) => {
       const aspect = projectAspects[index] || 1.5;
       const width = base.projectScaleX;
       const height = Math.min(base.projectScaleY, width / aspect);
       projectBase[index] = { w: width, h: height };
-      mesh.position.set(base.projectX, 0, -1.4);
+      mesh.position.set(base.projectX, base.projectY, -1.4);
       mesh.scale.set(width, height, 1);
     });
   };
@@ -255,7 +262,7 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
   const trigger = ScrollTrigger.create({
     trigger: root,
     start: 'top top',
-    end: `+=${count * 150}%`,
+    end: `+=${count * scrollStep}%`,
     pin: stage,
     pinSpacing: true,
     scrub: 0.75,
@@ -293,7 +300,7 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
 
     zlt.program.uniforms.uProgress.value = Math.min(1, Math.max(0, scenePosition));
     zlt.position.x = base.zltX + scenePosition * 1.6;
-    zlt.position.y = scenePosition * 0.45;
+    zlt.position.y = base.zltY + scenePosition * 0.45;
     zlt.rotation.y = scenePosition * 1.35;
     zlt.rotation.z = scenePosition * 0.32;
     const zltScale = base.zltScale * (1 + scenePosition * 0.4);
@@ -307,6 +314,7 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
       mesh.program.uniforms.uOpacity.value = enter * (1 - exit);
       mesh.position.z = -1.4 + enter * 1.4 - exit * 0.9;
       mesh.position.x = base.projectX + exit * 1.3;
+      mesh.position.y = base.projectY;
       mesh.rotation.x = -0.65 * (1 - enter) + 0.45 * exit;
       mesh.rotation.y = 0.24 * (1 - enter) - 0.25 * exit;
       mesh.scale.set(

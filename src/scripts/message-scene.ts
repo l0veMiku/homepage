@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 type Cleanup = () => void;
 let cleanup: Cleanup | null = null;
@@ -30,7 +31,7 @@ async function initMessageScene(): Promise<Cleanup | null> {
   if (!root) return null;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || window.innerWidth < 760) {
+  if (reduced) {
     root.dataset.static = 'true';
     return null;
   }
@@ -52,6 +53,7 @@ async function initMessageScene(): Promise<Cleanup | null> {
 
   root.dataset.static = 'false';
   const scrollLength = Number(root.dataset.scrollLength ?? 135) || 135;
+  const effectiveLength = window.innerWidth < 760 ? Math.min(scrollLength, 100) : scrollLength;
   const sectionIndex = document.querySelector<HTMLElement>('.section-index');
   sectionIndex?.classList.add('scene-hidden');
   if (sectionIndex) sectionIndex.inert = true;
@@ -64,7 +66,7 @@ async function initMessageScene(): Promise<Cleanup | null> {
       scrollTrigger: {
         trigger: root,
         start: 'top top',
-        end: `+=${scrollLength}%`,
+        end: `+=${effectiveLength}%`,
         pin: stage,
         pinSpacing: true,
         scrub: 0.8,
@@ -121,12 +123,24 @@ type SceneWindow = Window & { __messageScene?: boolean };
 const sceneWindow = window as SceneWindow;
 if (!sceneWindow.__messageScene) {
   sceneWindow.__messageScene = true;
-  document.addEventListener('astro:page-load', boot);
+  let booted = false;
+  const start = () => {
+    booted = true;
+    void boot();
+  };
+  document.addEventListener('astro:page-load', start);
   document.addEventListener('astro:before-swap', () => {
     initVersion += 1;
     cleanup?.();
     cleanup = null;
   });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!booted) start();
+    }, { once: true });
+  } else if (!booted) {
+    start();
+  }
 }
 
 export {};
