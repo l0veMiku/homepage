@@ -49,7 +49,7 @@ const personSchema = {
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#f7f6f1" />
+    <meta name="theme-color" content="#0b0f0e" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content="zh_CN" />
@@ -67,16 +67,10 @@ const personSchema = {
     <ClientRouter />
     <script is:inline>
       (() => {
-        try {
-          const stored = localStorage.getItem('theme');
-          const dark = stored === 'dark' || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-          document.documentElement.classList.add('js');
-          const meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', dark ? '#0b0f0e' : '#f7f6f1');
-        } catch {
-          document.documentElement.classList.add('js');
-        }
+        document.documentElement.dataset.theme = 'dark';
+        document.documentElement.classList.add('js');
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', '#0b0f0e');
 
         if (!['localhost', '127.0.0.1', '::1'].includes(location.hostname)) {
           const script = document.createElement('script');
@@ -95,7 +89,6 @@ const personSchema = {
     <script>
       import '../scripts/motion';
       import '../scripts/music';
-      import '../scripts/theme';
     </script>
   </body>
 </html>

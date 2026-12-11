@@ -27,6 +27,7 @@ const writing = defineCollection({
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    scene: z.string().optional(),
   }),
 });
 

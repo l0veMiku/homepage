@@ -1,38 +1,58 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import SocialLinks from '../components/SocialLinks.astro';
 import SectionLabel from '../components/SectionLabel.astro';
 import ProjectRow from '../components/ProjectRow.astro';
 import WritingRow from '../components/WritingRow.astro';
 import Contact from '../components/Contact.astro';
 import SectionIndex from '../components/SectionIndex.astro';
+import DigitalScene from '../components/DigitalScene.astro';
+import MessageScene from '../components/MessageScene.astro';
 import { getCollection } from 'astro:content';
-import { site } from '../data/site';
+import { readingTime } from '../utils/reading';
+import { getArticleScene } from '../data/articleScenes';
 
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 const featured = work.filter((entry) => entry.data.featured);
 const homeWork = (featured.length > 0 ? featured : work).slice(0, 3);
 
-const posts = (await getCollection('writing', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
+const allPosts = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = allPosts.slice(0, 3);
+const essay = allPosts.find((entry) => entry.data.scene === 'messages') ?? allPosts[0];
+const essayScene = getArticleScene(essay.data.scene);
+const essayDate = `${essay.data.date.getUTCFullYear()}.${String(essay.data.date.getUTCMonth() + 1).padStart(2, '0')}.${String(essay.data.date.getUTCDate()).padStart(2, '0')}`;
 ---
 
 <BaseLayout>
   <SiteHeader />
   <main>
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <h1 id="hero-title" class="hero-title" data-split>{site.name}</h1>
-        </div>
-        <div class="brand-visual" data-reveal style="--i:1">
-          <img src="/miku-mark.webp" alt="初音未来与 211 字标" width="640" height="640" data-parallax />
-          <SocialLinks />
-        </div>
-      </div>
-    </section>
+    <DigitalScene
+      projects={homeWork.map((entry) => ({
+        title: entry.data.title,
+        summary: entry.data.summary,
+        href: `/work/${entry.id}/`,
+        demo: entry.data.demo,
+        repo: entry.data.repo,
+        year: entry.data.year,
+        logo: entry.data.logo,
+        screenshot: `/projects/${entry.id}-screen.webp`,
+      }))}
+    />
+
+    {
+      essayScene && (
+        <MessageScene
+          title={essay.data.title}
+          date={essayDate}
+          minutes={readingTime(essay.body ?? '')}
+          tags={essay.data.tags}
+          config={essayScene}
+          href={`/writing/${essay.id}/`}
+          variant="home"
+        />
+      )
+    }
 
     <section class="wrap" id="work" aria-labelledby="work-title">
       <SectionLabel num="01" title="作品" id="work-title" />

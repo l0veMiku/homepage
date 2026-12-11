@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { readingTime } from '../utils/reading';
 
 interface Props {
   entry: CollectionEntry<'writing'>;
@@ -10,12 +11,19 @@ const { entry, index } = Astro.props;
 const date = entry.data.date;
 const label = `${String(date.getUTCMonth() + 1).padStart(2, '0')}.${String(date.getUTCDate()).padStart(2, '0')}`;
 const number = String(index).padStart(2, '0');
+const minutes = readingTime(entry.body ?? '');
 ---
 
 <a class="row" href={`/writing/${entry.id}/`} data-reveal style={`--i:${index}`}>
   <span class="no">{number}</span>
   <span>
     <h3>{entry.data.title}</h3>
+    <span class="writing-row-meta">
+      <span>{minutes} 分钟</span>
+      {entry.data.tags.slice(0, 3).map((tag) => (
+        <span class="tag-chip">{tag}</span>
+      ))}
+    </span>
   </span>
   <span class="year">{label}</span>
   <span class="row-arrow" aria-hidden="true">↗</span>

@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SiteHeader from '../../../components/SiteHeader.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import WritingRow from '../../../components/WritingRow.astro';
+import ArticleStage from '../../../components/ArticleStage.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -22,12 +23,13 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft && data.
 
 <BaseLayout title={`标签：${tag}`} description={`带有「${tag}」标签的文章。`}>
   <SiteHeader />
+  <ArticleStage
+    kicker="Tag"
+    title={tag}
+    lede="带有这个标签的文章。"
+    meta={`${posts.length} 篇`}
+  />
   <main class="wrap page">
-    <header class="page-intro" data-reveal>
-      <p class="eyebrow">Tag / {posts.length} 篇</p>
-      <h1>{tag}</h1>
-      <p class="lede">带有这个标签的文章。</p>
-    </header>
 
     {
       posts.length > 0 ? (

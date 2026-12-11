@@ -1,0 +1,443 @@
+---
+import { site } from '../data/site';
+import SocialLinks from './SocialLinks.astro';
+
+interface SceneProject {
+  title: string;
+  summary: string;
+  href: string;
+  demo?: string;
+  repo?: string;
+  year: string;
+  logo?: string;
+  screenshot: string;
+}
+
+interface Props {
+  projects: SceneProject[];
+}
+
+const { projects } = Astro.props;
+---
+
+<section
+  class="digital-scene"
+  data-digital-scene
+  data-static="false"
+  data-projects={JSON.stringify(projects)}
+  aria-labelledby="scene-title"
+>
+  <div class="scene-stage">
+    <canvas class="scene-canvas" data-scene-canvas aria-hidden="true"></canvas>
+
+    <div class="scene-fallback" aria-hidden="true">
+      <img src="/miku-mark.webp" alt="" width="640" height="640" />
+    </div>
+    <div class="scene-aura" aria-hidden="true"></div>
+    <div class="scene-grain" aria-hidden="true"></div>
+
+    <div class="scene-topline">
+      <span>{site.name} / ZLT—01</span>
+      <span>Creative technology · 2026</span>
+    </div>
+
+    <div class="scene-copy scene-intro" data-scene-intro>
+      <p class="scene-eyebrow">Statistics · AI · Interface</p>
+      <h1 id="scene-title">江无没有月</h1>
+      <p class="scene-lede">把复杂的东西拆开，做成可以阅读、操作和分享的作品。</p>
+      <div class="scene-intro-actions">
+        <a class="scene-cta" href="#work">查看作品 <span aria-hidden="true">↓</span></a>
+        <SocialLinks />
+      </div>
+    </div>
+
+    {
+      projects.map((project, index) => (
+        <div class="scene-copy scene-project" data-scene-project data-scene-index={index} inert aria-hidden="true">
+          <div class="scene-project-body">
+            <p class="scene-eyebrow">0{index + 1} / Featured work · {project.year}</p>
+            <div class="scene-project-heading">
+              {
+                project.logo && (
+                  <a
+                    class="scene-project-mark"
+                    href={project.demo ?? project.repo ?? project.href}
+                    target={project.demo || project.repo ? '_blank' : undefined}
+                    rel={project.demo || project.repo ? 'noreferrer' : undefined}
+                    aria-label={`打开 ${project.title}`}
+                  >
+                    <img src={project.logo} alt="" width="56" height="56" />
+                  </a>
+                )
+              }
+              <h2>{project.title}</h2>
+            </div>
+            <p class="scene-lede">{project.summary}</p>
+            <div class="scene-project-actions">
+              <a class="scene-cta" href={project.href}>查看案例 <span aria-hidden="true">↗</span></a>
+              {
+                project.repo && (
+                  <a
+                    class="social-link scene-repo-link"
+                    href={project.repo}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${project.title} GitHub 仓库`}
+                    title={`${project.title} GitHub 仓库`}
+                  >
+                    <span class="fill" aria-hidden="true"></span>
+                    <span class="icon icon-github" aria-hidden="true"></span>
+                  </a>
+                )
+              }
+              {
+                project.demo && (
+                  <span class="scene-demo-wrap">
+                    <a
+                      class="social-link scene-demo-link"
+                      href={project.demo}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`打开 ${project.title} 在线 Demo`}
+                      title={`打开 ${project.title} 在线 Demo`}
+                    >
+                      <span class="fill" aria-hidden="true"></span>
+                      <span class="scene-demo-mark">
+                        <img src={project.logo} alt="" width="36" height="36" />
+                      </span>
+                    </a>
+                    <span class="scene-demo-label">在线 Demo</span>
+                  </span>
+                )
+              }
+            </div>
+          </div>
+        </div>
+      ))
+    }
+
+    <div class="scene-bottomline">
+      <a class="scene-label" data-scene-label href="/work/">ZLT / Digital object</a>
+      <span class="scene-progress" aria-hidden="true"><i data-scene-progress></i></span>
+      <span data-scene-hint aria-hidden="true">Scroll to transform</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/digital-scene';
+</script>
+
+<style>
+  .digital-scene {
+    position: relative;
+    margin-top: 0;
+    background: var(--stage-ink);
+    color: var(--stage-paper);
+  }
+
+  .scene-stage {
+    position: relative;
+    height: 100svh;
+    min-height: 640px;
+    overflow: hidden;
+    background:
+      radial-gradient(55% 70% at 72% 42%, rgba(30, 122, 112, .2), transparent 68%),
+      radial-gradient(45% 55% at 92% 84%, rgba(77, 141, 255, .12), transparent 72%),
+      var(--stage-ink);
+  }
+
+  .scene-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity 600ms ease-out;
+  }
+
+  .digital-scene[data-ready="true"] .scene-canvas { opacity: 1; }
+
+  .scene-fallback {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    right: 7%;
+    width: min(44vw, 600px);
+    transform: translateY(-50%);
+    transition: opacity 350ms ease-out;
+  }
+
+  .scene-fallback img {
+    width: 100%;
+    height: auto;
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  .digital-scene[data-ready="true"] .scene-fallback { opacity: 0; }
+
+  .scene-aura {
+    position: absolute;
+    inset: -20%;
+    background: conic-gradient(from 120deg at 72% 50%, transparent, rgba(84, 224, 211, .06), transparent 32%);
+    animation: aura-turn 22s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes aura-turn { to { transform: rotate(360deg); } }
+
+  .scene-grain {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    opacity: .24;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .scene-topline,
+  .scene-bottomline {
+    position: absolute;
+    z-index: 4;
+    left: clamp(24px, 4vw, 64px);
+    right: clamp(24px, 4vw, 64px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    color: var(--stage-muted);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+
+  .scene-topline { top: 30px; pointer-events: none; }
+  .scene-bottomline { bottom: 28px; right: 96px; }
+
+  .scene-label {
+    color: var(--stage-muted);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 3px;
+    transition: color 150ms ease-out, border-color 150ms ease-out;
+  }
+
+  .scene-label:hover {
+    color: var(--stage-teal);
+    border-color: var(--stage-teal);
+  }
+
+  .scene-progress {
+    flex: 1;
+    height: 1px;
+    background: var(--stage-line);
+  }
+
+  .scene-progress i {
+    display: block;
+    width: 100%;
+    height: 1px;
+    background: var(--stage-teal);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .scene-copy {
+    position: absolute;
+    z-index: 3;
+    top: 31%;
+    left: clamp(32px, 7vw, 112px);
+    width: min(440px, 38vw);
+    will-change: opacity, transform;
+  }
+
+  .scene-project { opacity: 0; pointer-events: none; }
+
+  .scene-project.is-visible .scene-project-body {
+    animation: copy-enter 700ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .scene-project-actions .social-link { color: var(--stage-paper); }
+  .scene-project-actions .social-link .fill { background: var(--stage-teal); }
+  .scene-project-actions .social-link:hover,
+  .scene-project-actions .social-link:focus-visible { color: var(--stage-ink); }
+
+  .scene-demo-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .scene-demo-link { color: var(--stage-paper); }
+
+  .scene-demo-mark {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+  }
+
+  .scene-demo-mark img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .scene-demo-label {
+    color: var(--stage-muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    transition: color 150ms ease-out;
+  }
+
+  .scene-demo-wrap:hover .scene-demo-label { color: var(--stage-teal); }
+
+  .digital-scene[data-static="true"] .scene-project,
+  :global(html:not(.js)) .scene-project { display: none; }
+
+  .scene-copy h2 {
+    margin: 0;
+    color: var(--stage-paper);
+    font-size: clamp(48px, 6vw, 88px);
+    line-height: .98;
+    letter-spacing: -.05em;
+    font-weight: 700;
+  }
+
+  .scene-project-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .scene-project-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    text-decoration: none;
+    transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .scene-project-mark:hover,
+  .scene-project-mark:focus-visible { transform: rotate(-4deg) scale(1.04); }
+
+  .scene-project-mark img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .scene-project-actions {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+
+  .digital-scene:not([data-ready="true"]) .scene-intro { animation: copy-enter 900ms cubic-bezier(.22, 1, .36, 1) both; }
+
+  @keyframes copy-enter {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .scene-eyebrow {
+    margin: 0 0 20px;
+    color: var(--stage-teal);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+
+  .scene-copy h1 {
+    margin: 0;
+    color: var(--stage-paper);
+    font-size: clamp(48px, 5.6vw, 88px);
+    line-height: .98;
+    letter-spacing: -.05em;
+    font-weight: 700;
+  }
+
+  .scene-lede {
+    max-width: 30em;
+    margin: 24px 0 30px;
+    color: var(--stage-muted);
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .scene-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    min-height: 48px;
+    padding: 0 20px;
+    background: var(--stage-teal);
+    color: var(--stage-ink);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-decoration: none;
+    transition: background-color 180ms ease-out;
+  }
+
+  .scene-cta:hover { background: var(--stage-paper); }
+
+  .scene-intro-actions {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+
+  .scene-intro-actions .socials { margin-top: 0; }
+  .scene-intro-actions .social-link { color: var(--stage-paper); }
+  .scene-intro-actions .social-link .fill { background: var(--stage-teal); }
+  .scene-intro-actions .social-link:hover,
+  .scene-intro-actions .social-link:focus-visible { color: var(--stage-ink); }
+
+  .digital-scene[data-static="true"] .scene-stage { height: 82svh; }
+
+  @media (max-width: 760px) {
+    .scene-stage { min-height: 700px; }
+    .scene-topline { top: 22px; font-size: 8px; }
+    .scene-topline span:last-child { display: none; }
+    .scene-fallback {
+      top: 24%;
+      right: 50%;
+      width: min(74vw, 340px);
+      transform: translate(50%, -50%);
+      opacity: .62;
+    }
+    .scene-copy {
+      top: auto;
+      bottom: 116px;
+      left: 24px;
+      width: calc(100% - 48px);
+    }
+    .scene-copy h1 { font-size: clamp(48px, 14vw, 64px); }
+    .scene-lede { margin: 18px 0 22px; font-size: 14px; }
+    .scene-bottomline { bottom: 82px; right: 24px; font-size: 8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene-aura { animation: none; }
+    .scene-canvas,
+    .scene-fallback { transition: none; }
+  }
+</style>

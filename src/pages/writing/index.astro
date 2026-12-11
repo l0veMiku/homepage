@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import WritingRow from '../../components/WritingRow.astro';
+import ArticleStage from '../../components/ArticleStage.astro';
 import { getCollection } from 'astro:content';
 
 const posts = (await getCollection('writing', ({ data }) => !data.draft))
@@ -12,12 +13,13 @@ const year = new Date().getFullYear();
 
 <BaseLayout title="文章" description="江无没有月的文章：AI 应用、网页与统计学习。">
   <SiteHeader />
+  <ArticleStage
+    kicker={`Writing / ${year}`}
+    title="文章"
+    lede="记录检索、界面和学习。尽量写具体问题，不写年度总结。"
+    meta={`${posts.length} 篇 · 按时间倒序`}
+  />
   <main class="wrap page">
-    <header class="page-intro" data-reveal>
-      <p class="eyebrow">Writing / {year}</p>
-      <h1>文章</h1>
-      <p class="lede">记录检索、界面和学习。尽量写具体问题，不写年度总结。</p>
-    </header>
 
     {
       posts.length > 0 ? (

@@ -1,0 +1,433 @@
+---
+import type { ArticleSceneData } from '../data/articleScenes';
+
+interface Props {
+  title: string;
+  date: string;
+  minutes: number;
+  tags: string[];
+  config: ArticleSceneData;
+  href?: string;
+  variant?: 'article' | 'home';
+  scrollLength?: number;
+}
+
+const {
+  title,
+  date,
+  minutes,
+  tags,
+  config,
+  href = '#article-start',
+  variant = 'article',
+  scrollLength = 135,
+} = Astro.props;
+const max = Math.max(...config.bins.map((bin) => bin.a + bin.b), 1);
+const digits = Array.from(config.mega);
+---
+
+<section
+  class="message-scene"
+  data-message-scene
+  data-static="true"
+  data-variant={variant}
+  data-scroll-length={scrollLength}
+>
+  <div class="message-stage">
+    <div class="message-grid" aria-hidden="true"></div>
+    <div class="message-grain" aria-hidden="true"></div>
+
+    <div class="message-topline">
+      <span>Data essay / {date}</span>
+      <span>{config.topRight}</span>
+    </div>
+
+    <div class="message-center">
+      <p class="message-kicker" data-message-kicker>{config.kicker}</p>
+
+      <div class="message-mega" data-message-mega aria-hidden="true">
+        {digits.map((char, index) => (
+          <span class="message-digit" style={`--i:${index}`}>{char}</span>
+        ))}
+      </div>
+
+      {variant === 'home' ? (
+        <h2 class="message-title" data-message-title>{title}</h2>
+      ) : (
+        <h1 class="message-title" data-message-title>{title}</h1>
+      )}
+
+      <blockquote class="message-poem" data-message-poem>
+        <p>
+          {config.quote.lines.map((line, index) => (
+            <span>{line}{index < config.quote.lines.length - 1 ? <br /> : null}</span>
+          ))}
+        </p>
+        <cite>{config.quote.cite}</cite>
+      </blockquote>
+
+      <div class="message-split" data-message-split>
+        {config.split.map((item) => (
+          <div>
+            <b>{item.value}</b>
+            <span>{item.label}</span>
+          </div>
+        ))}
+      </div>
+
+      <p class="message-caption" data-message-caption>{config.caption}</p>
+    </div>
+
+    <div class="message-strata" data-message-strata aria-hidden="true">
+      {config.bins.map((bin) => (
+        <span
+          class="message-bar"
+          style={`--p:${(bin.a / max) * 100}%;--g:${(bin.b / max) * 100}%`}
+        ></span>
+      ))}
+    </div>
+
+    <div class="message-footer">
+      <div class="message-meta">
+        <span>{config.range[0]} — {config.range[1]}</span>
+        <span>{date} · {minutes} 分钟阅读</span>
+        <span>{tags.join(' / ')}</span>
+      </div>
+      <a class="message-read" data-message-read href={href}>{variant === 'home' ? '阅读全文 ↗' : '开始阅读 ↓'}</a>
+      <span class="message-progress" aria-hidden="true"><i data-message-progress></i></span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/message-scene';
+</script>
+
+<style>
+  .message-scene {
+    --scene-ink: #070b0a;
+    --scene-paper: #f0f4ef;
+    --scene-muted: #95a49d;
+    --scene-teal: #54e0d3;
+    --scene-blue: #4d8dff;
+    --scene-line: rgba(240, 244, 239, .16);
+    position: relative;
+    margin-top: 0;
+    background: var(--scene-ink);
+    color: var(--scene-paper);
+  }
+
+  .message-scene[data-variant="home"] { border-top: 1px solid var(--scene-line); }
+
+  .message-scene[data-variant="home"] .message-stage {
+    background:
+      radial-gradient(52% 62% at 46% 40%, rgba(30, 122, 112, .18), transparent 72%),
+      radial-gradient(44% 54% at 84% 82%, rgba(77, 141, 255, .13), transparent 72%),
+      var(--scene-ink);
+  }
+
+  .message-stage {
+    position: relative;
+    height: 100svh;
+    min-height: 680px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background:
+      radial-gradient(52% 62% at 50% 42%, rgba(30, 122, 112, .18), transparent 72%),
+      radial-gradient(40% 50% at 88% 88%, rgba(77, 141, 255, .1), transparent 72%),
+      var(--scene-ink);
+  }
+
+  .message-grid,
+  .message-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .message-grid {
+    opacity: .5;
+    background-image:
+      linear-gradient(to right, rgba(240, 244, 239, .045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(240, 244, 239, .045) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .message-grain {
+    z-index: 2;
+    opacity: .2;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+  }
+
+  .message-topline,
+  .message-footer {
+    position: absolute;
+    z-index: 4;
+    left: clamp(24px, 4vw, 64px);
+    right: clamp(24px, 4vw, 64px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    color: var(--scene-muted);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+
+  .message-topline { top: 28px; }
+
+  .message-footer {
+    bottom: 26px;
+    right: 96px;
+  }
+
+  .message-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .message-read {
+    color: var(--scene-teal);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 3px;
+    white-space: nowrap;
+  }
+
+  .message-read:hover { border-color: var(--scene-teal); }
+
+  .message-progress {
+    flex: 1;
+    height: 1px;
+    background: var(--scene-line);
+  }
+
+  .message-progress i {
+    display: block;
+    width: 100%;
+    height: 1px;
+    background: var(--scene-teal);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .message-center {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 1400px;
+    margin-inline: auto;
+    padding: 0 clamp(24px, 4vw, 64px);
+    text-align: center;
+  }
+
+  .message-kicker {
+    margin: 0 0 18px;
+    color: var(--scene-teal);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+
+  .message-mega {
+    display: flex;
+    justify-content: center;
+    gap: clamp(-8px, -0.2vw, 0px);
+    color: transparent;
+    font-family: var(--sans);
+    font-size: clamp(132px, 25vw, 420px);
+    font-weight: 700;
+    line-height: .82;
+    letter-spacing: -.08em;
+    background: linear-gradient(180deg, var(--scene-paper) 16%, #8fe9df 62%, #2b8f86 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 30px 70px rgba(47, 212, 198, .16));
+    transform-origin: 50% 46%;
+    will-change: transform, opacity;
+  }
+
+  .message-digit {
+    display: inline-block;
+    animation: message-digit-in 700ms cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+
+  @keyframes message-digit-in {
+    from { opacity: 0; transform: translateY(22px) rotate(2deg); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .message-title {
+    max-width: 18em;
+    margin: 20px auto 0;
+    color: var(--scene-muted);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    line-height: 1.7;
+    text-shadow: 0 8px 30px rgba(0, 0, 0, .55);
+  }
+
+  .message-poem {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    width: min(86vw, 760px);
+    margin: 0;
+    padding: 0;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .message-poem p {
+    margin: 0;
+    color: var(--scene-paper);
+    font-family: "Noto Serif CJK SC", "Songti SC", "STSong", serif;
+    font-size: clamp(34px, 4.6vw, 64px);
+    line-height: 1.35;
+    letter-spacing: .08em;
+    text-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+  }
+
+  .message-poem cite {
+    display: block;
+    margin-top: 18px;
+    color: var(--scene-teal);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-style: normal;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+
+  .message-split {
+    display: flex;
+    justify-content: center;
+    gap: clamp(48px, 9vw, 140px);
+    margin-top: 28px;
+    opacity: 0;
+  }
+
+  .message-split div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .message-split b {
+    color: var(--scene-paper);
+    font-family: var(--sans);
+    font-size: clamp(42px, 5.4vw, 78px);
+    line-height: 1;
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 10px 40px rgba(0, 0, 0, .6);
+  }
+
+  .message-split span {
+    color: var(--scene-muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .message-caption {
+    max-width: 34em;
+    margin: 28px auto 0;
+    color: var(--scene-muted);
+    font-size: 14px;
+    line-height: 1.8;
+    opacity: 0;
+  }
+
+  .message-strata {
+    position: absolute;
+    z-index: 1;
+    left: clamp(24px, 4vw, 64px);
+    right: clamp(24px, 4vw, 64px);
+    bottom: 78px;
+    height: 150px;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    opacity: 0;
+    border-bottom: 1px solid var(--scene-line);
+  }
+
+  .message-bar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+    min-width: 1px;
+    transform-origin: bottom center;
+  }
+
+  .message-bar::before,
+  .message-bar::after {
+    content: "";
+    display: block;
+  }
+
+  .message-bar::before {
+    height: var(--g);
+    background: color-mix(in srgb, var(--scene-blue) 72%, transparent);
+  }
+
+  .message-bar::after {
+    height: calc(var(--p) * .82);
+    background: color-mix(in srgb, var(--scene-teal) 72%, transparent);
+  }
+
+  .message-scene[data-static="true"] .message-stage { height: auto; padding: 90px 0 48px; min-height: 0; }
+  .message-scene[data-static="true"] .message-topline { position: static; margin: 0 0 48px; padding: 0 clamp(24px, 4vw, 64px); }
+  .message-scene[data-static="true"] .message-mega { font-size: clamp(100px, 22vw, 240px); }
+  .message-scene[data-static="true"] .message-poem {
+    position: static;
+    transform: none;
+    opacity: 1;
+    margin: 32px auto 0;
+  }
+  .message-scene[data-static="true"] .message-split,
+  .message-scene[data-static="true"] .message-caption,
+  .message-scene[data-static="true"] .message-strata { opacity: 1; }
+  .message-scene[data-static="true"] .message-strata {
+    position: static;
+    margin: 36px auto 0;
+    height: 90px;
+  }
+  .message-scene[data-static="true"] .message-footer { position: static; margin-top: 32px; }
+
+  @media (max-width: 760px) {
+    .message-stage { min-height: 720px; }
+    .message-topline { top: 20px; font-size: 8px; }
+    .message-topline span:last-child { display: none; }
+    .message-footer { bottom: 78px; right: 24px; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 8px; }
+    .message-progress { width: 100%; }
+    .message-mega { font-size: clamp(96px, 25vw, 150px); }
+    .message-title { font-size: 13px; }
+    .message-poem { top: 38%; }
+    .message-poem p { font-size: 30px; }
+    .message-split { gap: 36px; }
+    .message-split b { font-size: 38px; }
+    .message-strata { display: none; }
+    .message-meta { gap: 10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .message-digit { animation: none; }
+  }
+</style>

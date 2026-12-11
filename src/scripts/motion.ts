@@ -495,6 +495,8 @@ let currentUrl = '';
 let initialised = false;
 
 const onPageLoad = () => {
+  document.documentElement.classList.add('js');
+  document.documentElement.dataset.theme = 'dark';
   if (initialised && currentUrl === location.href) return;
   currentUrl = location.href;
   initialised = true;

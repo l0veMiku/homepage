@@ -4,7 +4,6 @@ summary: 把 GitHub、笔记、书影音和作品编译成一张可交换的个�
 role: 独立开发
 year: "2025"
 stack: ["TypeScript", "Vite", "GitHub API"]
-demo: https://l0vemiku.github.io/HoloCard/
 logo: /projects/holocard.svg
 repo: https://github.com/l0veMiku/HoloCard
 featured: true

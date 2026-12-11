@@ -1,0 +1,114 @@
+---
+interface Props {
+  kicker: string;
+  title: string;
+  lede?: string;
+  tags?: string[];
+  meta?: string;
+}
+
+const { kicker, title, lede, tags = [], meta } = Astro.props;
+---
+
+<header class="article-stage">
+  <div class="article-stage-inner">
+    <p class="article-stage-kicker">{kicker}</p>
+    <h1>{title}</h1>
+    {lede && <p class="article-stage-lede">{lede}</p>}
+    {
+      tags.length > 0 && (
+        <div class="article-stage-tags">
+          {tags.map((tag) => (
+            <a class="article-stage-tag" href={`/writing/tag/${encodeURIComponent(tag)}/`}>{tag}</a>
+          ))}
+        </div>
+      )
+    }
+    {meta && <p class="article-stage-meta">{meta}</p>}
+  </div>
+</header>
+
+<style>
+  .article-stage {
+    background:
+      radial-gradient(46% 60% at 82% 20%, rgba(30, 122, 112, .2), transparent 70%),
+      radial-gradient(34% 46% at 8% 90%, rgba(77, 141, 255, .1), transparent 72%),
+      var(--stage-ink, #070b0a);
+    color: var(--stage-paper, #f0f4ef);
+    padding: clamp(48px, 7vh, 84px) 0 clamp(40px, 6vh, 68px);
+  }
+
+  .article-stage-inner {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: 0 48px;
+  }
+
+  .article-stage-kicker {
+    margin: 0 0 18px;
+    color: var(--stage-teal, #54e0d3);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+
+  .article-stage h1 {
+    margin: 0;
+    max-width: 16em;
+    color: var(--stage-paper, #f0f4ef);
+    font-size: clamp(36px, 4.6vw, 64px);
+    line-height: 1.08;
+    letter-spacing: -.03em;
+  }
+
+  .article-stage-lede {
+    max-width: 34em;
+    margin: 18px 0 0;
+    color: var(--stage-muted, #9aa9a2);
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .article-stage-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+
+  .article-stage-tag {
+    padding: 5px 10px;
+    border: 1px solid var(--stage-line, rgba(240, 244, 239, .18));
+    color: var(--stage-muted, #9aa9a2);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-decoration: none;
+    transition: color 150ms ease-out, border-color 150ms ease-out;
+  }
+
+  .article-stage-tag:hover {
+    color: var(--stage-teal, #54e0d3);
+    border-color: var(--stage-teal, #54e0d3);
+  }
+
+  .article-stage-meta {
+    margin: 22px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--stage-line, rgba(240, 244, 239, .18));
+    color: var(--stage-muted, #9aa9a2);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 1000px) {
+    .article-stage-inner { padding: 0 24px; }
+  }
+</style>

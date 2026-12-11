@@ -1,0 +1,303 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+  minutes: number;
+}
+
+const { entry, minutes } = Astro.props;
+const screenshotPath = `/projects/${entry.id}-detail.webp`;
+const fullScreenshotPath = `/projects/${entry.id}-screen.webp`;
+const hasScreenshot = fs.existsSync(path.join(process.cwd(), 'public', screenshotPath));
+const stageImage = hasScreenshot ? screenshotPath : fs.existsSync(path.join(process.cwd(), 'public', fullScreenshotPath)) ? fullScreenshotPath : null;
+const number = String(entry.data.order).padStart(2, '0');
+---
+
+<section class="work-stage">
+  <div class="work-stage-inner">
+    <div class="work-stage-copy">
+      <p class="work-stage-eyebrow">{number} / Work · {entry.data.year}</p>
+      <div class="work-stage-title">
+        {
+          entry.data.logo && (
+            entry.data.demo ? (
+              <a class="work-stage-mark" href={entry.data.demo} target="_blank" rel="noreferrer" aria-label={`打开 ${entry.data.title} 在线演示`}>
+                <img src={entry.data.logo} alt="" width="72" height="72" />
+              </a>
+            ) : (
+              <span class="work-stage-mark">
+                <img src={entry.data.logo} alt="" width="72" height="72" />
+              </span>
+            )
+          )
+        }
+        <h1>{entry.data.title}</h1>
+      </div>
+      <p class="work-stage-lede">{entry.data.summary}</p>
+
+      <dl class="work-stage-specs">
+        <div><dt>角色</dt><dd>{entry.data.role}</dd></div>
+        <div><dt>技术栈</dt><dd>{entry.data.stack.join(' / ') || '—'}</dd></div>
+        <div><dt>阅读</dt><dd>{minutes} 分钟</dd></div>
+      </dl>
+
+      <div class="work-stage-actions">
+        {entry.data.demo && (
+          <a class="work-stage-cta" href={entry.data.demo} target="_blank" rel="noreferrer">在线演示 <span aria-hidden="true">↗</span></a>
+        )}
+        {entry.data.repo && (
+          <a class="work-stage-link" href={entry.data.repo} target="_blank" rel="noreferrer">GitHub ↗</a>
+        )}
+        <a class="work-stage-link" href="/work/">全部作品 ←</a>
+      </div>
+    </div>
+
+    <figure class="work-stage-figure">
+      <div class="work-stage-frame">
+        <div class="work-stage-chrome" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <em>{entry.data.demo ?? entry.data.repo ?? 'local preview'}</em>
+        </div>
+        {stageImage ? (
+          <img src={stageImage} alt={`${entry.data.title} 真实界面`} width="1800" height="1240" />
+        ) : (
+          <img src={entry.data.logo ?? '/miku-mark.webp'} alt="" width="640" height="640" class="work-stage-logo" />
+        )}
+      </div>
+      <figcaption>{stageImage ? '真实界面截图' : '项目标识'}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .work-stage {
+    --stage-ink: #070b0a;
+    --stage-paper: #f0f4ef;
+    --stage-muted: #9aa9a2;
+    --stage-teal: #54e0d3;
+    --stage-line: rgba(240, 244, 239, .18);
+    margin-top: 0;
+    background:
+      radial-gradient(48% 60% at 78% 30%, rgba(30, 122, 112, .22), transparent 70%),
+      radial-gradient(36% 46% at 12% 88%, rgba(77, 141, 255, .1), transparent 72%),
+      var(--stage-ink);
+    color: var(--stage-paper);
+    padding: clamp(56px, 8vh, 96px) 0 clamp(48px, 7vh, 80px);
+  }
+
+  .work-stage-inner {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: 0 48px;
+    display: grid;
+    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+
+  .work-stage-eyebrow {
+    margin: 0 0 22px;
+    color: var(--stage-teal);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+
+  .work-stage-title {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .work-stage-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    padding: 10px;
+    background: var(--stage-paper);
+    text-decoration: none;
+    transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .work-stage-mark:hover { transform: rotate(-4deg) scale(1.04); }
+  .work-stage-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+  .work-stage h1 {
+    margin: 0;
+    color: var(--stage-paper);
+    font-size: clamp(52px, 6vw, 96px);
+    line-height: .98;
+    letter-spacing: -.05em;
+  }
+
+  .work-stage-lede {
+    margin: 24px 0 30px;
+    color: var(--stage-muted);
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .work-stage-specs {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 32px;
+    padding: 18px 0;
+    border-top: 1px solid var(--stage-line);
+    border-bottom: 1px solid var(--stage-line);
+  }
+
+  .work-stage-specs div {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 14px;
+    align-items: baseline;
+  }
+
+  .work-stage-specs dt {
+    color: var(--stage-muted);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .work-stage-specs dd {
+    margin: 0;
+    color: var(--stage-paper);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .work-stage-actions {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+
+  .work-stage-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 46px;
+    padding: 0 20px;
+    background: var(--stage-teal);
+    color: var(--stage-ink);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-decoration: none;
+    transition: background-color 180ms ease-out;
+  }
+
+  .work-stage-cta:hover { background: var(--stage-paper); }
+
+  .work-stage-link {
+    color: var(--stage-muted);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px solid var(--stage-line);
+    padding-bottom: 5px;
+    transition: color 150ms ease-out, border-color 150ms ease-out;
+  }
+
+  .work-stage-link:hover { color: var(--stage-teal); border-color: var(--stage-teal); }
+
+  .work-stage-figure {
+    position: relative;
+    z-index: 3;
+    margin: 0;
+  }
+
+  .work-stage-frame {
+    border: 1px solid var(--stage-line);
+    background: linear-gradient(160deg, rgba(240, 244, 239, .1), rgba(240, 244, 239, .03));
+    padding: 12px;
+    box-shadow:
+      0 40px 90px rgba(0, 0, 0, .5),
+      0 0 0 1px rgba(84, 224, 211, .12),
+      0 0 80px rgba(84, 224, 211, .08);
+    transform: perspective(2200px) rotateY(-3deg);
+    transform-origin: left center;
+    transition: transform 500ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .work-stage-figure:hover .work-stage-frame {
+    transform: perspective(2200px) rotateY(0deg);
+  }
+
+  .work-stage-chrome {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 6px 12px;
+  }
+
+  .work-stage-chrome span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(240, 244, 239, .22);
+  }
+
+  .work-stage-chrome span:first-child { background: rgba(240, 111, 111, .7); }
+  .work-stage-chrome span:nth-child(2) { background: rgba(242, 181, 68, .7); }
+  .work-stage-chrome span:nth-child(3) { background: rgba(84, 224, 211, .7); }
+
+  .work-stage-chrome em {
+    margin-left: 10px;
+    overflow: hidden;
+    color: var(--stage-muted);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 9px;
+    font-style: normal;
+    letter-spacing: .08em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .work-stage-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid rgba(7, 11, 10, .6);
+  }
+
+  .work-stage-logo {
+    max-width: 320px;
+    margin-inline: auto;
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  .work-stage-figure figcaption {
+    padding: 14px 6px 0;
+    color: var(--stage-muted);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 1000px) {
+    .work-stage-inner {
+      grid-template-columns: 1fr;
+      padding: 0 24px;
+      gap: 36px;
+    }
+
+    .work-stage-figure { margin-bottom: 0; }
+    .work-stage-frame { transform: none; }
+  }
+</style>
