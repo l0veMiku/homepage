@@ -103,13 +103,20 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 type Cleanup = () => void;
 let cleanup: Cleanup | null = null;
 let initVersion = 0;
+let bootingRoot: HTMLElement | null = null;
+let activeGL: { canvas: HTMLCanvasElement; gl: WebGL2RenderingContext | WebGLRenderingContext } | null =
+  null;
+
+function releaseStaleGL(nextCanvas: HTMLCanvasElement | null) {
+  if (!activeGL || activeGL.canvas === nextCanvas) return;
+  // A canvas still in the document may belong to a running scene.
+  if (activeGL.canvas.isConnected) return;
+  const { gl } = activeGL;
+  activeGL = null;
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+}
 
 async function createScene(root: HTMLElement): Promise<Cleanup> {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    root.dataset.static = 'true';
-    return () => {};
-  }
-
   const projects = JSON.parse(root.dataset.projects ?? '[]') as SceneProject[];
   const canvas = root.querySelector<HTMLCanvasElement>('[data-scene-canvas]');
   const stage = root.querySelector<HTMLElement>('.scene-stage');
@@ -142,7 +149,17 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
     powerPreference: 'high-performance',
   });
   const gl = renderer.gl;
+  activeGL = { canvas, gl };
   gl.clearColor(0, 0, 0, 0);
+  canvas.addEventListener(
+    'webglcontextlost',
+    (event) => {
+      event.preventDefault();
+      root.dataset.ready = 'false';
+      window.setTimeout(() => rebuildScene(root), 160);
+    },
+    { signal },
+  );
   const camera = new Camera(gl, { fov: 35 });
   camera.position.set(0, 0, 4);
   const scene = new Transform();
@@ -272,6 +289,8 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
       updateCopy(targetScene);
     },
   });
+  // A rebuilt scene is appended after existing triggers; measure in document order.
+  ScrollTrigger.sort();
   sectionIndex?.classList.add('scene-hidden');
 
   const observer = new IntersectionObserver((entries) => {
@@ -331,6 +350,9 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
   root.dataset.static = 'false';
   updateCopy(0);
   frame = requestAnimationFrame(tick);
+  const refreshTimers = [120, 450, 1000, 1800].map((delay) =>
+    window.setTimeout(() => ScrollTrigger.refresh(), delay),
+  );
   requestAnimationFrame(() => {
     ScrollTrigger.refresh();
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -344,16 +366,34 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
     sectionIndex?.classList.remove('scene-hidden');
     if (sectionIndex) sectionIndex.inert = false;
     cancelAnimationFrame(frame);
+    refreshTimers.forEach((timer) => window.clearTimeout(timer));
     start = 0;
   };
 }
 
-async function initDigitalScene() {
+function rebuildScene(root: HTMLElement) {
+  if (!root.isConnected || root.dataset.ready === 'true') return;
+  const canvas = root.querySelector<HTMLCanvasElement>('[data-scene-canvas]');
+  if (!canvas) return;
+  const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
+  fresh.removeAttribute('width');
+  fresh.removeAttribute('height');
+  canvas.replaceWith(fresh);
+  void initDigitalScene(true);
+}
+
+async function initDigitalScene(force = false) {
+  const root = document.querySelector<HTMLElement>('[data-digital-scene]');
+  if (!root) {
+    releaseStaleGL(null);
+    return;
+  }
+  releaseStaleGL(root.querySelector<HTMLCanvasElement>('[data-scene-canvas]'));
+  if (!force && (root.dataset.ready === 'true' || bootingRoot === root)) return;
+  bootingRoot = root;
   const version = ++initVersion;
   cleanup?.();
   cleanup = null;
-  const root = document.querySelector<HTMLElement>('[data-digital-scene]');
-  if (!root) return;
   if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
   try {
     const nextCleanup = await createScene(root);
@@ -365,6 +405,8 @@ async function initDigitalScene() {
   } catch {
     root.dataset.static = 'true';
     root.dataset.ready = 'false';
+  } finally {
+    if (bootingRoot === root) bootingRoot = null;
   }
 }
 
@@ -372,12 +414,46 @@ type SceneWindow = Window & { __digitalScene?: boolean };
 const sceneWindow = window as SceneWindow;
 if (!sceneWindow.__digitalScene) {
   sceneWindow.__digitalScene = true;
-  document.addEventListener('astro:page-load', initDigitalScene);
+  let booted = false;
+  const start = () => {
+    booted = true;
+    void initDigitalScene();
+  };
+  const resume = () => {
+    const root = document.querySelector<HTMLElement>('[data-digital-scene]');
+    if (!root) return;
+    ScrollTrigger.refresh();
+    if (root.dataset.ready !== 'true') {
+      start();
+      return;
+    }
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-scene-canvas]');
+    if (activeGL && activeGL.canvas === canvas && activeGL.gl.isContextLost()) {
+      root.dataset.ready = 'false';
+      window.setTimeout(() => rebuildScene(root), 0);
+    }
+  };
+
+  document.addEventListener('astro:page-load', start);
   document.addEventListener('astro:before-swap', () => {
     initVersion += 1;
     cleanup?.();
     cleanup = null;
   });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) resume();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') resume();
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!booted) start();
+    }, { once: true });
+  } else if (!booted) {
+    start();
+  }
 }
 
 export {};

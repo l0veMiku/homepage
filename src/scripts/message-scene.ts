@@ -30,12 +30,6 @@ async function initMessageScene(): Promise<Cleanup | null> {
   const root = document.querySelector<HTMLElement>('[data-message-scene]');
   if (!root) return null;
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) {
-    root.dataset.static = 'true';
-    return null;
-  }
-
   if (root.dataset.variant === 'home') {
     await waitForDigitalScene();
     if (!root.isConnected) return null;
@@ -133,6 +127,12 @@ if (!sceneWindow.__messageScene) {
     initVersion += 1;
     cleanup?.();
     cleanup = null;
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    ScrollTrigger.refresh();
+    const root = document.querySelector<HTMLElement>('[data-message-scene]');
+    if (root && root.dataset.static === 'true') void boot();
   });
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {

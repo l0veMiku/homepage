@@ -1,4 +1,3 @@
-const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 let controller: AbortController | null = null;
@@ -31,11 +30,6 @@ function initReveal(signal: AbortSignal) {
   const elements = document.querySelectorAll<HTMLElement>('[data-reveal]');
   if (elements.length === 0) return;
 
-  if (reduceMotion()) {
-    elements.forEach((element) => element.classList.add('in'));
-    return;
-  }
-
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -50,12 +44,11 @@ function initReveal(signal: AbortSignal) {
 
 function initHero(signal: AbortSignal) {
   const title = document.querySelector<HTMLElement>('[data-split]');
-  const reduced = reduceMotion();
 
   if (title && !title.classList.contains('split')) {
     const text = title.textContent ?? '';
 
-    if (!reduced && text) {
+    if (text) {
       title.textContent = '';
       const fragment = document.createDocumentFragment();
 
@@ -77,7 +70,7 @@ function initHero(signal: AbortSignal) {
   }
 
   const mark = document.querySelector<HTMLElement>('[data-parallax]');
-  if (!mark || reduced) return;
+  if (!mark) return;
 
   let frame = 0;
   const update = () => {
@@ -99,7 +92,7 @@ function initHero(signal: AbortSignal) {
 }
 
 function initMagnetic(signal: AbortSignal) {
-  if (reduceMotion() || !finePointer()) return;
+  if (!finePointer()) return;
 
   document.querySelectorAll<HTMLElement>('.social-link, .contact .inline-link').forEach((element) => {
     const move = (event: PointerEvent) => {
@@ -207,7 +200,6 @@ function initToc(signal: AbortSignal) {
 
 function initSummary(signal: AbortSignal) {
   const panels = document.querySelectorAll<HTMLElement>('[data-summary-panel]');
-  const reduced = reduceMotion();
 
   panels.forEach((panel) => {
     const button = panel.querySelector<HTMLButtonElement>('.summary-toggle');
@@ -232,7 +224,7 @@ function initSummary(signal: AbortSignal) {
     };
 
     const type = () => {
-      if (reduced || animated) {
+      if (animated) {
         text.textContent = full;
         cursor.hidden = true;
         animated = true;
@@ -279,12 +271,6 @@ function initTypeMeta(signal: AbortSignal) {
 
   const full = (meta.dataset.text ?? text.textContent ?? '').trim();
   if (!full) return;
-
-  if (reduceMotion()) {
-    text.textContent = full;
-    cursor.hidden = true;
-    return;
-  }
 
   text.textContent = '';
   cursor.hidden = false;

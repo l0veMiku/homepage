@@ -653,13 +653,9 @@ function initMusicPlayer(): void {
     }
 
     panel.dataset.open = 'false';
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      panel.hidden = true;
-    } else {
-      window.setTimeout(() => {
-        if (!panelOpen) panel.hidden = true;
-      }, 180);
-    }
+    window.setTimeout(() => {
+      if (!panelOpen) panel.hidden = true;
+    }, 180);
     if (focus) toggle.focus();
   }
 

@@ -1501,15 +1501,6 @@ a.tag:hover {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .js [data-reveal] { opacity: 1; transform: none; }
-  .js [data-reveal].in { animation: none; }
-  .hero-title .char { opacity: 1; transform: none; transition: none; }
-  ::view-transition-old(root),
-  ::view-transition-new(root) { animation: none !important; }
-  * { transition-duration: 0ms !important; animation-duration: 0ms !important; }
-}
 
 /* Music player */
 

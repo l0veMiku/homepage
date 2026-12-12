@@ -231,7 +231,6 @@ const formatValue = (value: number | undefined, suffix = '') =>
   };
 
   const initialized = new WeakSet<HTMLElement>();
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fontFamily = "'Helvetica Neue', Helvetica, Arial, 'Noto Sans CJK SC', sans-serif";
 
   type ChartTheme = {
@@ -399,7 +398,7 @@ const formatValue = (value: number | undefined, suffix = '') =>
             : config.wide
               ? { padding: { top: 28, right: 8 } }
               : undefined,
-          animation: reducedMotion ? false : { duration: 320 },
+          animation: { duration: 320 },
           interaction:
             initial.type === 'pie'
               ? { mode: 'nearest', intersect: true }
@@ -474,10 +473,7 @@ const formatValue = (value: number | undefined, suffix = '') =>
           if (detailRoot.hidden) {
             detailRoot.hidden = false;
             if (scroll) {
-              detailRoot.scrollIntoView({
-                block: 'nearest',
-                behavior: reducedMotion ? 'auto' : 'smooth',
-              });
+              detailRoot.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
             }
           }
         };
