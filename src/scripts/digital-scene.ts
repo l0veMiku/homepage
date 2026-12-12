@@ -104,6 +104,7 @@ type Cleanup = () => void;
 let cleanup: Cleanup | null = null;
 let initVersion = 0;
 let bootingRoot: HTMLElement | null = null;
+let arrivedViaSwap = false;
 let activeGL: { canvas: HTMLCanvasElement; gl: WebGL2RenderingContext | WebGLRenderingContext } | null =
   null;
 
@@ -116,7 +117,7 @@ function releaseStaleGL(nextCanvas: HTMLCanvasElement | null) {
   gl.getExtension('WEBGL_lose_context')?.loseContext();
 }
 
-async function createScene(root: HTMLElement): Promise<Cleanup> {
+async function createScene(root: HTMLElement, resetScroll: boolean): Promise<Cleanup> {
   const projects = JSON.parse(root.dataset.projects ?? '[]') as SceneProject[];
   const canvas = root.querySelector<HTMLCanvasElement>('[data-scene-canvas]');
   const stage = root.querySelector<HTMLElement>('.scene-stage');
@@ -128,15 +129,89 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
   if (!canvas || !stage || !intro || !progressBar || !hint || !label || projects.length === 0) return () => {};
 
   let destroyed = false;
+  let tornDown = false;
+  let targetScene = 0;
+  let frame = 0;
+  let start = 0;
+  let lastFrame = 0;
+  let inView = true;
+  let observer: IntersectionObserver | null = null;
+  const refreshTimers: number[] = [];
   const controller = new AbortController();
   const { signal } = controller;
   const count = projects.length;
   const scrollStep = window.innerWidth < 760 ? 100 : 150;
+  const sectionIndex = document.querySelector<HTMLElement>('.section-index');
+
+  const updateCopy = (value: number) => {
+    const introOut = smoothstep(0.12, 0.42, value);
+    intro.style.opacity = String(1 - introOut);
+    intro.style.transform = `translate3d(0, ${-28 * introOut}px, 0)`;
+    projectCopies.forEach((copy, index) => {
+      const enter = smoothstep(index + 0.2, index + 0.5, value);
+      const exit = index < count - 1 ? smoothstep(index + 1.15, index + 1.45, value) : 0;
+      const opacity = enter * (1 - exit);
+      copy.style.opacity = String(opacity);
+      copy.style.transform = `translate3d(0, ${28 * (1 - enter) - 24 * exit}px, 0)`;
+      copy.style.pointerEvents = opacity > 0.72 ? 'auto' : 'none';
+      copy.classList.toggle('is-visible', opacity > 0.72);
+      copy.inert = opacity <= 0.72;
+      copy.setAttribute('aria-hidden', String(opacity <= 0.72));
+    });
+    progressBar.style.transform = `scaleX(${value / count})`;
+    const activeIndex = Math.max(0, Math.min(count - 1, Math.floor(value - 0.2)));
+    if (value < 0.2) {
+      label.textContent = 'ZLT / Digital object';
+      label.href = '/work/';
+    } else {
+      label.textContent = `0${activeIndex + 1} / ${projects[activeIndex].title} ↗`;
+      label.href = projects[activeIndex].href;
+    }
+    hint.textContent = value > count - 0.45 ? 'Continue to work' : 'Scroll to transform';
+    const sceneActive = value / count < 0.96;
+    sectionIndex?.classList.toggle('scene-hidden', sceneActive);
+    if (sectionIndex) sectionIndex.inert = sceneActive;
+  };
+
+  // Pin before the textures land so the page reaches its final height right away.
+  const trigger = ScrollTrigger.create({
+    trigger: root,
+    start: 'top top',
+    end: `+=${count * scrollStep}%`,
+    pin: stage,
+    pinSpacing: true,
+    scrub: 0.75,
+    anticipatePin: 1,
+    onUpdate: (self) => {
+      targetScene = self.progress * count;
+      updateCopy(targetScene);
+    },
+  });
+  // A rebuilt scene is appended after existing triggers; measure in document order.
+  ScrollTrigger.sort();
+  sectionIndex?.classList.add('scene-hidden');
+  updateCopy(0);
+  root.dataset.layout = 'true';
+
+  const teardown = () => {
+    if (tornDown) return;
+    tornDown = true;
+    destroyed = true;
+    controller.abort();
+    trigger.kill();
+    observer?.disconnect();
+    sectionIndex?.classList.remove('scene-hidden');
+    if (sectionIndex) sectionIndex.inert = false;
+    if (frame) cancelAnimationFrame(frame);
+    refreshTimers.forEach((timer) => window.clearTimeout(timer));
+  };
+  cleanup = teardown;
+
   const images = await Promise.all([
     loadImage('/miku-mark.webp'),
     ...projects.map((project) => loadImage(project.screenshot)),
   ]);
-  if (destroyed || !root.isConnected) return () => {};
+  if (destroyed || !root.isConnected) return teardown;
 
   const renderer = new Renderer({
     canvas,
@@ -193,14 +268,11 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
   const projectMeshes = images.slice(1).map((image) => makeMesh(image, 1));
   const projectAspects = images.slice(1).map((image) => image.width / image.height);
   const projectBase = projectMeshes.map(() => ({ w: 1, h: 0.7 }));
-  let targetScene = 0;
   let scenePosition = 0;
   let pointerTarget = new Vec2(0.5, 0.5);
   let pointer = new Vec2(0.5, 0.5);
-  let frame = 0;
-  let lastFrame = performance.now();
-  let start = performance.now();
-  let inView = true;
+  start = performance.now();
+  lastFrame = start;
 
   const layout = () => {
     const narrow = stage.clientWidth < 1050;
@@ -245,55 +317,7 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
   canvas.addEventListener('pointermove', onPointer, { signal });
   canvas.addEventListener('pointerleave', () => pointerTarget.set(0.5, 0.5), { signal });
 
-  const sectionIndex = document.querySelector<HTMLElement>('.section-index');
-  const updateCopy = (value: number) => {
-    const introOut = smoothstep(0.12, 0.42, value);
-    intro.style.opacity = String(1 - introOut);
-    intro.style.transform = `translate3d(0, ${-28 * introOut}px, 0)`;
-    projectCopies.forEach((copy, index) => {
-      const enter = smoothstep(index + 0.2, index + 0.5, value);
-      const exit = index < count - 1 ? smoothstep(index + 1.15, index + 1.45, value) : 0;
-      const opacity = enter * (1 - exit);
-      copy.style.opacity = String(opacity);
-      copy.style.transform = `translate3d(0, ${28 * (1 - enter) - 24 * exit}px, 0)`;
-      copy.style.pointerEvents = opacity > 0.72 ? 'auto' : 'none';
-      copy.classList.toggle('is-visible', opacity > 0.72);
-      copy.inert = opacity <= 0.72;
-      copy.setAttribute('aria-hidden', String(opacity <= 0.72));
-    });
-    progressBar.style.transform = `scaleX(${value / count})`;
-    const activeIndex = Math.max(0, Math.min(count - 1, Math.floor(value - 0.2)));
-    if (value < 0.2) {
-      label.textContent = 'ZLT / Digital object';
-      label.href = '/work/';
-    } else {
-      label.textContent = `0${activeIndex + 1} / ${projects[activeIndex].title} ↗`;
-      label.href = projects[activeIndex].href;
-    }
-    hint.textContent = value > count - 0.45 ? 'Continue to work' : 'Scroll to transform';
-    const sceneActive = value / count < 0.96;
-    sectionIndex?.classList.toggle('scene-hidden', sceneActive);
-    if (sectionIndex) sectionIndex.inert = sceneActive;
-  };
-
-  const trigger = ScrollTrigger.create({
-    trigger: root,
-    start: 'top top',
-    end: `+=${count * scrollStep}%`,
-    pin: stage,
-    pinSpacing: true,
-    scrub: 0.75,
-    anticipatePin: 1,
-    onUpdate: (self) => {
-      targetScene = self.progress * count;
-      updateCopy(targetScene);
-    },
-  });
-  // A rebuilt scene is appended after existing triggers; measure in document order.
-  ScrollTrigger.sort();
-  sectionIndex?.classList.add('scene-hidden');
-
-  const observer = new IntersectionObserver((entries) => {
+  observer = new IntersectionObserver((entries) => {
     inView = entries[0]?.isIntersecting ?? true;
   }, { threshold: 0 });
   observer.observe(root);
@@ -348,27 +372,17 @@ async function createScene(root: HTMLElement): Promise<Cleanup> {
 
   root.dataset.ready = 'true';
   root.dataset.static = 'false';
-  updateCopy(0);
+  updateCopy(targetScene);
   frame = requestAnimationFrame(tick);
-  const refreshTimers = [120, 450, 1000, 1800].map((delay) =>
-    window.setTimeout(() => ScrollTrigger.refresh(), delay),
-  );
+  [120, 450, 1000, 1800].forEach((delay) => {
+    refreshTimers.push(window.setTimeout(() => ScrollTrigger.refresh(), delay));
+  });
   requestAnimationFrame(() => {
     ScrollTrigger.refresh();
-    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
+    if (resetScroll && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
   });
 
-  return () => {
-    destroyed = true;
-    controller.abort();
-    observer.disconnect();
-    trigger.kill();
-    sectionIndex?.classList.remove('scene-hidden');
-    if (sectionIndex) sectionIndex.inert = false;
-    cancelAnimationFrame(frame);
-    refreshTimers.forEach((timer) => window.clearTimeout(timer));
-    start = 0;
-  };
+  return teardown;
 }
 
 function rebuildScene(root: HTMLElement) {
@@ -394,9 +408,10 @@ async function initDigitalScene(force = false) {
   const version = ++initVersion;
   cleanup?.();
   cleanup = null;
-  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
+  const resetScroll = arrivedViaSwap || force;
+  if (resetScroll && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
   try {
-    const nextCleanup = await createScene(root);
+    const nextCleanup = await createScene(root, resetScroll);
     if (version !== initVersion) {
       nextCleanup();
       return;
@@ -436,6 +451,7 @@ if (!sceneWindow.__digitalScene) {
 
   document.addEventListener('astro:page-load', start);
   document.addEventListener('astro:before-swap', () => {
+    arrivedViaSwap = true;
     initVersion += 1;
     cleanup?.();
     cleanup = null;

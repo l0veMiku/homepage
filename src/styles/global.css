@@ -65,6 +65,9 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+/* Scenes pin themselves on script start; hold scrolling until their layout exists. */
+html.scene-boot { overflow: hidden; scrollbar-gutter: stable; }
+
 body {
   min-height: 100vh;
   display: flex;

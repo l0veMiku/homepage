@@ -8,17 +8,17 @@ type Cleanup = () => void;
 let cleanup: Cleanup | null = null;
 let initVersion = 0;
 
-function waitForDigitalScene(): Promise<void> {
+function waitForDigitalLayout(): Promise<void> {
   const digital = document.querySelector<HTMLElement>('[data-digital-scene]');
-  if (!digital || digital.dataset.ready === 'true') return Promise.resolve();
+  if (!digital || digital.dataset.layout === 'true') return Promise.resolve();
   return new Promise((resolve) => {
     const observer = new MutationObserver(() => {
-      if (digital.dataset.ready === 'true') {
+      if (digital.dataset.layout === 'true') {
         observer.disconnect();
         resolve();
       }
     });
-    observer.observe(digital, { attributes: true, attributeFilter: ['data-ready'] });
+    observer.observe(digital, { attributes: true, attributeFilter: ['data-layout'] });
     window.setTimeout(() => {
       observer.disconnect();
       resolve();
@@ -31,7 +31,7 @@ async function initMessageScene(): Promise<Cleanup | null> {
   if (!root) return null;
 
   if (root.dataset.variant === 'home') {
-    await waitForDigitalScene();
+    await waitForDigitalLayout();
     if (!root.isConnected) return null;
   }
 

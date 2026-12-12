@@ -33,6 +33,24 @@ const digits = Array.from(config.mega);
   data-variant={variant}
   data-scroll-length={scrollLength}
 >
+  <script is:inline>
+    (() => {
+      if (document.readyState !== 'loading') return;
+      const navigation = performance.getEntriesByType?.('navigation')?.[0];
+      if (!navigation || navigation.type !== 'navigate') return;
+      const root = document.documentElement;
+      root.classList.add('scene-boot');
+      let released = false;
+      const release = () => {
+        if (released) return;
+        released = true;
+        root.classList.remove('scene-boot');
+      };
+      document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(release), { once: true });
+      window.addEventListener('load', release, { once: true });
+      window.setTimeout(release, 5000);
+    })();
+  </script>
   <div class="message-stage">
     <div class="message-grid" aria-hidden="true"></div>
     <div class="message-grain" aria-hidden="true"></div>

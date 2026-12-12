@@ -27,6 +27,24 @@ const { projects } = Astro.props;
   data-projects={JSON.stringify(projects)}
   aria-labelledby="scene-title"
 >
+  <script is:inline>
+    (() => {
+      if (document.readyState !== 'loading') return;
+      const navigation = performance.getEntriesByType?.('navigation')?.[0];
+      if (!navigation || navigation.type !== 'navigate') return;
+      const root = document.documentElement;
+      root.classList.add('scene-boot');
+      let released = false;
+      const release = () => {
+        if (released) return;
+        released = true;
+        root.classList.remove('scene-boot');
+      };
+      document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(release), { once: true });
+      window.addEventListener('load', release, { once: true });
+      window.setTimeout(release, 5000);
+    })();
+  </script>
   <div class="scene-stage">
     <canvas class="scene-canvas" data-scene-canvas aria-hidden="true"></canvas>
 
