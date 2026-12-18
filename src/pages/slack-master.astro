@@ -89,15 +89,25 @@ const gameUrl = '/games/slack-master/index.html';
       <div class="game-gallery">
         <figure data-reveal style="--i:0">
           <img
+            src="/projects/slack-master-watch.webp"
+            alt="老板正对员工盯梢，员工装忙敲键盘，没有红色感叹号"
+            width="600"
+            height="1067"
+            loading="lazy"
+          />
+          <figcaption><span>01 / 老板盯梢</span><span>别摸鱼</span></figcaption>
+        </figure>
+        <figure data-reveal style="--i:1">
+          <img
             src="/projects/slack-master-perfect.webp"
             alt="完美收手：倒计时最后 0.15 秒松手，弹出 PERFECT +5"
             width="600"
             height="1067"
             loading="lazy"
           />
-          <figcaption><span>01 / 完美收手</span><span>PERFECT +5</span></figcaption>
+          <figcaption><span>02 / 完美收手</span><span>PERFECT +5</span></figcaption>
         </figure>
-        <figure data-reveal style="--i:1">
+        <figure data-reveal style="--i:2">
           <img
             src="/projects/slack-master-caught.webp"
             alt="被老板抓包：红屏、红色感叹号与员工瞳孔地震"
@@ -105,9 +115,19 @@ const gameUrl = '/games/slack-master/index.html';
             height="1067"
             loading="lazy"
           />
-          <figcaption><span>02 / 被抓住了</span><span>-1 ♥</span></figcaption>
+          <figcaption><span>03 / 被抓住了</span><span>-1 ♥</span></figcaption>
         </figure>
-        <figure data-reveal style="--i:2">
+        <figure data-reveal style="--i:3">
+          <img
+            src="/projects/slack-master-demon-mid.webp"
+            alt="第 11 天变身前半：普通老板被法阵、红雷和恶魔剪影包围"
+            width="600"
+            height="1067"
+            loading="lazy"
+          />
+          <figcaption><span>04 / 第 11 天</span><span>黑化中</span></figcaption>
+        </figure>
+        <figure data-reveal style="--i:4">
           <img
             src="/projects/slack-master-demon.webp"
             alt="第 11 天，普通老板变身为恶魔老板，画面出现 DEMON BOSS 横幅"
@@ -115,7 +135,17 @@ const gameUrl = '/games/slack-master/index.html';
             height="1067"
             loading="lazy"
           />
-          <figcaption><span>03 / 第 11 天</span><span>DEMON BOSS</span></figcaption>
+          <figcaption><span>05 / 第 11 天</span><span>DEMON BOSS</span></figcaption>
+        </figure>
+        <figure data-reveal style="--i:5">
+          <img
+            src="/projects/slack-master-summary.webp"
+            alt="下班成功结算页：金币入账，可升级工作速度、摸鱼收益和预警直觉"
+            width="600"
+            height="1067"
+            loading="lazy"
+          />
+          <figcaption><span>06 / 下班结算</span><span>升级工位</span></figcaption>
         </figure>
       </div>
     </section>
@@ -158,12 +188,23 @@ const gameUrl = '/games/slack-master/index.html';
         </div>
 
         <aside class="game-milestone" data-reveal style="--i:1">
-          <p class="game-milestone-day">Day 11</p>
-          <h3>普通老板<br />黑化成恶魔。</h3>
-          <p>
-            法阵、红雷、白闪、冲击波，1.65 秒变身演出。之后每天开场都有恶魔登场——节奏和普通老板一样，压力一样大。
-          </p>
-          <p class="game-milestone-foot">3 条升级线 · 32 级 · 无尽天数</p>
+          <div class="game-milestone-media">
+            <img
+              src="/projects/slack-master-demon-busy.webp"
+              alt="恶魔老板坐在燃烧的 KPI 办公桌后，手持三叉戟"
+              width="720"
+              height="425"
+              loading="lazy"
+            />
+          </div>
+          <div class="game-milestone-body">
+            <p class="game-milestone-day">Day 11</p>
+            <h3>普通老板<br />黑化成恶魔。</h3>
+            <p>
+              法阵、红雷、白闪、冲击波，1.65 秒变身演出。之后每天开场都有恶魔登场——节奏和普通老板一样，压力一样大。
+            </p>
+            <p class="game-milestone-foot">3 条升级线 · 32 级 · 无尽天数</p>
+          </div>
         </aside>
       </div>
     </section>
@@ -550,7 +591,7 @@ const gameUrl = '/games/slack-master/index.html';
   }
 
   .game-milestone {
-    padding: 28px;
+    overflow: hidden;
     border: 1px solid rgba(255, 93, 93, .32);
     background:
       radial-gradient(80% 80% at 100% 0%, rgba(255, 93, 93, .14), transparent 68%),
@@ -558,8 +599,25 @@ const gameUrl = '/games/slack-master/index.html';
       #0f1513;
   }
 
+  .game-milestone-media {
+    border-bottom: 1px solid rgba(255, 93, 93, .22);
+    background: #0b1010;
+  }
+
+  .game-milestone-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 720 / 425;
+    object-fit: cover;
+  }
+
+  .game-milestone-body {
+    padding: 26px 28px 28px;
+  }
+
   .game-milestone-day {
-    margin: 0 0 22px;
+    margin: 0 0 18px;
     color: var(--game-red);
     font-family: var(--mono);
     font-size: 10px;
@@ -575,7 +633,7 @@ const gameUrl = '/games/slack-master/index.html';
     letter-spacing: -.03em;
   }
 
-  .game-milestone > p:not(.game-milestone-day):not(.game-milestone-foot) {
+  .game-milestone-body > p:not(.game-milestone-day):not(.game-milestone-foot) {
     margin: 0;
     color: var(--muted);
     font-size: 14px;
@@ -698,7 +756,7 @@ const gameUrl = '/games/slack-master/index.html';
     }
 
     .game-gallery {
-      grid-template-columns: repeat(3, minmax(68vw, 1fr));
+      display: flex;
       gap: 14px;
       overflow-x: auto;
       padding-bottom: 8px;
@@ -707,6 +765,7 @@ const gameUrl = '/games/slack-master/index.html';
     }
 
     .game-gallery figure {
+      flex: 0 0 min(68vw, 280px);
       scroll-snap-align: start;
     }
 
@@ -720,7 +779,7 @@ const gameUrl = '/games/slack-master/index.html';
       margin-top: 2px;
     }
 
-    .game-milestone {
+    .game-milestone-body {
       padding: 22px;
     }
 
