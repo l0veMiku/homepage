@@ -354,7 +354,121 @@ body {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-#app[data-slacking="true"] .coins #hud-coins { text-shadow: 0 0 10px rgba(255, 201, 74, 0.9); }
+.hud-row-econ {
+  justify-content: space-between;
+  gap: 2.4cqw;
+  padding: 1.2cqw 2.6cqw;
+  border-radius: 16px;
+  background: rgba(22, 32, 43, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.coin-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4cqw;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.coin-line {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.coin-banked {
+  color: var(--gold);
+  font-weight: 900;
+  font-size: clamp(14px, 3.8cqw, 20px);
+}
+.coin-pending {
+  color: #ffd98a;
+  font-weight: 800;
+  font-size: clamp(11.5px, 3cqw, 16px);
+  transition: opacity 0.15s ease;
+}
+.coin-pending.zero { opacity: 0.48; }
+.econ-label {
+  font-size: 0.76em;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+.coin-banked .econ-label { color: #ffe6a8; }
+.greed {
+  color: #ffb347;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.greed-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 1px;
+}
+.greed-pips i {
+  display: block;
+  width: clamp(4px, 1.2cqw, 6px);
+  height: clamp(4px, 1.2cqw, 6px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+.greed-pips i.on {
+  background: var(--gold);
+  box-shadow: 0 0 6px rgba(255, 201, 74, 0.8);
+}
+#app[data-slacking="true"] .coin-banked #hud-coins { text-shadow: 0 0 10px rgba(255, 201, 74, 0.9); }
+#app[data-slacking="true"] .coin-pending #hud-pending { text-shadow: 0 0 10px rgba(255, 180, 70, 0.9); }
+.anger-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1cqw;
+}
+.anger-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.4cqw;
+  white-space: nowrap;
+}
+.anger-label {
+  font-size: clamp(11px, 2.9cqw, 15px);
+  font-weight: 800;
+  color: #ffd0c0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.anger-pct {
+  font-size: clamp(11px, 2.8cqw, 14px);
+  font-weight: 900;
+  color: #ffb39c;
+  font-variant-numeric: tabular-nums;
+}
+.anger-bar { height: 8px; }
+.anger-bar .bar-fill {
+  width: 0%;
+  background: linear-gradient(90deg, #ffb347, #ff7a59, #ff4d4d);
+  transition: width 0.1s linear;
+}
+#hud-anger.hot .anger-bar .bar-fill {
+  animation: angerPulse 0.42s ease-in-out infinite alternate;
+}
+#hud-anger.hot .anger-label,
+#hud-anger.hot .anger-pct { color: #ff8a7a; }
+#hud-anger.enraged .anger-label { color: var(--red); font-weight: 900; }
+#hud-anger.enraged .anger-pct { display: none; }
+#hud-anger.enraged .anger-bar .bar-fill {
+  background: linear-gradient(90deg, #ff5d5d, #ff2d55);
+  animation: angerPulse 0.55s ease-in-out infinite alternate;
+}
+@keyframes angerPulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.35); }
+}
 #stage.danger .hearts { animation: heartShake 0.3s linear infinite; }
 @keyframes heartShake {
   0%, 100% { transform: translateX(0); }
@@ -609,6 +723,7 @@ body {
 .tut-icon-hold { background: rgba(255, 201, 74, 0.22); box-shadow: inset 0 0 0 2px rgba(255, 201, 74, 0.5); }
 .tut-icon-work { background: rgba(90, 167, 255, 0.22); box-shadow: inset 0 0 0 2px rgba(90, 167, 255, 0.5); }
 .tut-icon-warn { background: rgba(255, 207, 107, 0.16); box-shadow: inset 0 0 0 2px rgba(255, 207, 107, 0.48); }
+.tut-icon-anger { background: rgba(255, 93, 93, 0.18); box-shadow: inset 0 0 0 2px rgba(255, 93, 93, 0.5); }
 .tut-text { min-width: 0; display: flex; flex-direction: column; gap: 0.5cqw; }
 .tut-step-title {
   font-weight: 900;
@@ -785,6 +900,17 @@ body {
   .bar, .progress-bar { height: 7px; }
   .heart { width: 15px; height: 15px; }
   .coins { font-size: clamp(13px, 3.5cqw, 18px); }
+  .hud-row-econ { padding: 0.9cqw 2.2cqw; gap: 1.8cqw; }
+  .coin-banked { font-size: clamp(13px, 3.4cqw, 18px); }
+  .coin-pending { font-size: clamp(11px, 2.8cqw, 15px); }
+  .anger-bar { height: 7px; }
+  .modal { gap: 1.8cqw; padding: 4.6cqw 4.4cqw; }
+  .tut-steps { gap: 1.5cqw; }
+  .tut-step { padding: 1.7cqw 2.6cqw; gap: 2.4cqw; }
+  .tut-icon { width: 40px; height: 40px; border-radius: 12px; }
+  .tut-icon svg { width: 30px; height: 30px; }
+  .tut-step-title { font-size: clamp(12.5px, 3.4cqw, 17px); }
+  .tut-step-desc { font-size: clamp(11.5px, 3cqw, 15px); line-height: 1.32; }
   .upgrade-card { padding: 2.2cqw 3cqw; }
   .shop { gap: 1.4cqw; }
 }
@@ -797,5 +923,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hint.highlight .hint-pill, #stage.danger::after { animation: none; }
+  .hint.highlight .hint-pill, #stage.danger::after, #hud-anger.hot .anger-bar .bar-fill,
+  #hud-anger.enraged .anger-bar .bar-fill { animation: none; }
 }

@@ -774,6 +774,69 @@
     }
   }
 
+  /* ---------- v0.5：怒气阶段与假动作气泡（绝不画红 ! / 红怒脸） ---------- */
+  function drawAngerBack(g, t, k) {
+    if (k < 0.45) return;
+    var stage2 = k >= 0.75;
+    var pulse = 0.5 + 0.5 * Math.sin(t * (stage2 ? 7.2 : 4.4));
+    g.save();
+    g.globalAlpha = (stage2 ? 0.20 : 0.10) * (0.75 + 0.25 * pulse);
+    ellipse(g, BX, 430, stage2 ? 238 + 10 * pulse : 215, 174, C.danger, 0);
+    if (stage2) {
+      g.globalAlpha = 0.18 * (0.6 + 0.4 * pulse);
+      ellipse(g, BX, 448, 278, 205, C.danger, 0);
+    }
+    g.restore();
+  }
+
+  function drawAngerSteam(g, t, k) {
+    if (k < 0.45) return;
+    var stage2 = k >= 0.75;
+    var n = stage2 ? 5 : 3;
+    for (var i = 0; i < n; i++) {
+      var u = ((t * (stage2 ? 0.62 : 0.42) + i / n) % 1);
+      var x = BX - 62 + i * (124 / Math.max(1, n - 1)) + Math.sin(t * 3.1 + i * 1.7) * 7;
+      var y = 268 - u * 58;
+      var r = (stage2 ? 11 : 8) + u * (stage2 ? 11 : 7);
+      g.save();
+      g.globalAlpha = (u < 0.18 ? u / 0.18 : 1 - (u - 0.18) / 0.82) * (stage2 ? 0.58 : 0.4);
+      circle(g, x + Math.sin(u * 6 + i) * 6, y, r, '#eef3f8', 0);
+      g.restore();
+    }
+  }
+
+  function drawAngerFront(g, t, k) {
+    if (k < 0.45) return;
+    drawAngerSteam(g, t, k);
+    if (k >= 0.75) {
+      g.save();
+      g.globalAlpha = 0.9;
+      angerMark(g, BX + 66, BY - 66, 13);
+      g.restore();
+    }
+  }
+
+  function drawFakeoutBubble(g, env, t) {
+    var f = clamp01(+env.fakeoutFlash || 0);
+    if (f <= 0.01) return;
+    var pop = 0.78 + 0.22 * smooth(clamp01((1 - f) / 0.16));
+    g.save();
+    g.translate(BX - 176, 302);
+    g.rotate(-0.03 + Math.sin(t * 16) * 0.015);
+    g.scale(pop, pop);
+    g.globalAlpha = Math.min(1, f * 2.8);
+    rr(g, -82, -42, 164, 78, 22);
+    fillInk(g, C.lamp, 6);
+    g.beginPath();
+    g.moveTo(30, 34);
+    g.lineTo(50, 58);
+    g.lineTo(4, 35);
+    g.closePath();
+    fillInk(g, C.lamp, 6);
+    glyphRun(g, '+10', 0, 0, 44, C.ink, 11, null);
+    g.restore();
+  }
+
   // 老板桌台灯光锥亮度：优先用场景提供的 lampAlpha(env)，场景没给就当常亮
   function lampAlpha(env) {
     var sc = env.scene;
@@ -820,11 +883,23 @@
       var noteA = (vis === 'busy') ? (live ? clamp01((bt - 0.35) / 0.3) : 1) : 0;
       var steamA = (vis === 'busy') ? 1 : 0;
       var lampA = lampAlpha(env);
+      var angerK = live ? clamp01((+view.anger || 0) / 100) : 0;
+      if (vis === 'caught') angerK = 0;
+      if (angerK >= 0.5) {
+        var stage2 = angerK >= 0.75;
+        P.brow = Math.max(P.brow, stage2 ? 2 : 1.4);
+        P.flush = Math.max(P.flush, stage2 ? 0.14 : 0.08);
+        P.sc = Math.max(P.sc, stage2 ? 1.055 : 1.02);
+        if (vis === 'busy') P.mCurve = Math.min(P.mCurve, -0.18);
+      }
 
+      if (angerK >= 0.5) drawAngerBack(g, t, angerK);
       drawBossBack(g, t, P);
       drawBossDesk(g, env.cache, t, P, lampA, env.day, steamA);
       drawBossFront(g, t, P, noteA);
+      if (angerK >= 0.5) drawAngerFront(g, t, angerK);
       drawBadge(g, t, vis, warnT);
+      if (env.fakeoutFlash > 0.01) drawFakeoutBubble(g, env, t);
     }
   });
 })(typeof window !== 'undefined' ? window : this);

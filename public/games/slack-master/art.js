@@ -177,7 +177,7 @@
     g.restore();
   }
 
-  /* ================= 矢量符号字（? ! + PERFECT +5），不依赖任何字体 ================= */
+  /* ================= 矢量符号字（? ! + PERFECT +5 +10），不依赖任何字体 ================= */
   var M = 0, L = 1, Q = 2;
   var GLYPHS = {
     '?': [[[M, 0.5, 1.7], [Q, 0.5, 0, 2, 0], [Q, 3.5, 0, 3.5, 1.6], [Q, 3.5, 2.7, 2.1, 3.2], [Q, 1.9, 3.5, 1.9, 4.2]],
@@ -192,7 +192,9 @@
     'C': [[[M, 3.5, 1.2], [Q, 3.0, 0, 1.9, 0], [Q, 0.4, 0, 0.4, 3], [Q, 0.4, 6, 1.9, 6], [Q, 3.0, 6, 3.5, 4.8]]],
     'T': [[[M, 0.2, 0], [L, 3.8, 0]], [[M, 2, 0], [L, 2, 6]]],
     '5': [[[M, 3.4, 0], [L, 0.9, 0], [L, 0.7, 2.5], [Q, 1.5, 2.1, 2.1, 2.1], [Q, 3.6, 2.1, 3.6, 4.0],
-           [Q, 3.6, 6, 2.0, 6], [Q, 1.0, 6, 0.4, 5.1]]]
+           [Q, 3.6, 6, 2.0, 6], [Q, 1.0, 6, 0.4, 5.1]]],
+    '1': [[[M, 0.8, 1.2], [L, 2.0, 0], [L, 2.0, 6]], [[M, 0.7, 6], [L, 3.3, 6]]],
+    '0': [[[M, 2, 0], [Q, 0.4, 0, 0.4, 3], [Q, 0.4, 6, 2, 6], [Q, 3.6, 6, 3.6, 3], [Q, 3.6, 0, 2, 0]]]
   };
 
   function glyphRun(g, str, cx, cy, h, color, lw, outline) {
@@ -914,6 +916,14 @@
     var stunned = live && !!view.stunned;
     var caught = live ? clamp01(+view.caughtFlash || 0) : 0;
     var perfect = live ? clamp01(+view.perfectFlash || 0) : 0;
+    var pendingCoins = Math.max(0, +view.pendingCoins || 0);
+    var greedStacks = Math.max(0, +view.greedStacks || 0);
+    var greedMult = +view.greedMult || 1;
+    var anger = Math.max(0, Math.min(100, +view.anger || 0));
+    var enraged = !!view.enraged;
+    var transforming = !!view.transforming;
+    var transformT = clamp01(+view.transformT || 0);
+    var fakeoutFlash = live ? clamp01(+view.fakeoutFlash || 0) : 0;
     var rawSlack = live && !!view.slacking;
     var slack = rawSlack && !stunned && caught <= 0.02;
     var shake = Math.max(0, +view.shake || 0);
@@ -953,6 +963,9 @@
       t: t, view: view, live: live, phase: phase,
       bossState: bossState, vis: vis, warnT: warnT,
       caughtNow: caughtNow, caught: caught, perfect: perfect,
+      pendingCoins: pendingCoins, greedStacks: greedStacks, greedMult: greedMult,
+      anger: anger, enraged: enraged, transforming: transforming, transformT: transformT,
+      fakeoutFlash: fakeoutFlash,
       slack: slack, rawSlack: rawSlack, stunned: stunned,
       mode: mode, ratio: ratio, day: day, quota: quota,
       shake: shake, paused: !!view.paused,
@@ -1068,7 +1081,7 @@
   }
 
   root.MoyuArt = {
-    version: '1.3',
+    version: '1.4',
     drawScene: drawScene,
     registerBoss: registerBoss,
     registerScene: registerScene,

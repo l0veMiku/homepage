@@ -1468,6 +1468,17 @@
     me.caught = 0;
     me.perfect = 0;
     me.mode = 'work';
+    me.anger = 0;
+    me.enraged = false;
+    me.transforming = false;
+    me.fakeoutFlash = 0;
+    if (env.view) {
+      me.view = Object.create(env.view);
+      me.view.anger = 0;
+      me.view.enraged = false;
+      me.view.transforming = false;
+      me.view.fakeoutFlash = 0;
+    }
     var sh = (0.25 + 0.75 * smooth(clamp01((bt - 0.24) / 0.36))) * 11;
     if (manager && typeof manager.draw === 'function') {
       g.save();
@@ -1664,11 +1675,18 @@
   }
 
   function drawEntranceOverlay(g, env) {
-    if (!B.entranceActive || env.phase !== 'playing') return;
+    if (env.phase !== 'playing') return;
     if (env.bossState !== 'busy' || env.vis !== 'busy') return;
     var v = env.view || {};
-    var bt = (typeof v.bossT === 'number' && isFinite(v.bossT)) ? Math.max(0, v.bossT) : Math.max(0, B.clock || 0);
     var t = env.t || 0;
+    // v0.5: mid-day anger enrage (Day 1-10) uses the same full transformation show, driven by transformT.
+    if (v.transforming) {
+      var tt = clamp01(+v.transformT || 0);
+      drawTransformOverlay(g, env, t, tt * TRANSFORM_DUR);
+      return;
+    }
+    if (!B.entranceActive) return;
+    var bt = (typeof v.bossT === 'number' && isFinite(v.bossT)) ? Math.max(0, v.bossT) : Math.max(0, B.clock || 0);
     if (B.entranceKind === 'transform' && bt < TRANSFORM_DUR) drawTransformOverlay(g, env, t, bt);
     else if (B.entranceKind === 'daily' && bt < INTRO_DUR) drawDailyOverlay(g, env, t, bt);
   }
@@ -1875,6 +1893,27 @@
     }
   }
 
+  function drawFakeoutBubble(g, env, t) {
+    var f = clamp01(+env.fakeoutFlash || 0);
+    if (f <= 0.01) return;
+    var pop = 0.78 + 0.22 * smooth(clamp01((1 - f) / 0.16));
+    g.save();
+    g.translate(BX - 176, 302);
+    g.rotate(-0.03 + Math.sin(t * 16) * 0.015);
+    g.scale(pop, pop);
+    g.globalAlpha = Math.min(1, f * 2.8);
+    rr(g, -82, -42, 164, 78, 22);
+    fillInk(g, K.amber, 6);
+    g.beginPath();
+    g.moveTo(30, 34);
+    g.lineTo(50, 58);
+    g.lineTo(4, 35);
+    g.closePath();
+    fillInk(g, K.amber, 6);
+    glyphRun(g, '+10', 0, 0, 44, C.ink, 11, null);
+    g.restore();
+  }
+
   function lampAlpha(env) {
     var sc = env.scene;
     return (sc && typeof sc.lampAlpha === 'function') ? sc.lampAlpha(env) : 1;
@@ -1908,6 +1947,9 @@
         var dayNum = +view.day || 1;
         var demonDay = (typeof view.demonFromDay === 'number' && isFinite(view.demonFromDay)) ? view.demonFromDay : 11;
         var playing = env.phase === 'playing';
+        // v0.5: Day 1-10 anger-triggered enrage. Engine sets transforming + transformT (1.65s).
+        var midTransform = !!(playing && view.transforming);
+        var midBt = midTransform ? clamp01(+view.transformT || 0) * TRANSFORM_DUR : 0;
 
         // 入场只在进入新一天的 playing 时触发一次（修复 watch→busy 后误重播 intro）；Day 11 为变身，Day 12+ 为夸张登场
         if (!live) {
@@ -1929,20 +1971,22 @@
           B.entranceActive = false;
           dailyIntroOn = false;
         }
+        var activeTransform = midTransform || transformOn;
+        var transBt = midTransform ? midBt : bt;
 
-        // Day 11 变身前半段：先画普通秃顶老板（带 portal/恶魔剪影/红眼），到 0.80s 才切恶魔
-        if (transformOn && bt < TRANSFORM_SWITCH) {
+        // 变身前半段：先画普通秃顶老板（带 portal/恶魔剪影/红眼），到 0.80s 才切恶魔
+        if (activeTransform && transBt < TRANSFORM_SWITCH) {
           B.prev = boss;
           B.from = '';
-          B.clock = bt;
-          drawTransformManager(g, env, bt, t);
+          B.clock = transBt;
+          drawTransformManager(g, env, transBt, t);
           return;
         }
 
         var P = B.pose;
         P.anger = 0; P.eyeFlame = 0;
-        if (transformOn) {
-          applyTransformReveal(P, (bt - TRANSFORM_SWITCH) / Math.max(0.001, TRANSFORM_DUR - TRANSFORM_SWITCH), t);
+        if (activeTransform) {
+          applyTransformReveal(P, (transBt - TRANSFORM_SWITCH) / Math.max(0.001, TRANSFORM_DUR - TRANSFORM_SWITCH), t);
         } else if (vis === 'caught') {
           evalCaught(P, t); P.anger = 1; P.eyeFlame = 1;
         } else if (vis === 'watch') {
@@ -1952,9 +1996,10 @@
         } else {
           evalBusy(P, bt, t, from, live, dailyIntroOn);
         }
+        if (view.enraged && !midTransform && vis !== 'caught' && vis !== 'watch') P.eyeFlame = 1;
         if (vis !== 'caught' && env.perfect > 0.05) applySalute(P, env.perfect);
         var introK = (dailyIntroOn && boss === 'busy' && vis === 'busy') ? clamp01(bt / INTRO_DUR) : -1;
-        var entranceMode = transformOn ? 'transform' : (dailyIntroOn ? 'daily' : '');
+        var entranceMode = activeTransform ? 'transform' : (dailyIntroOn ? 'daily' : '');
 
         // warn 的起点 = 上一帧 busy 姿态
         if (boss === 'busy' && live && vis === 'busy') {
@@ -1965,7 +2010,17 @@
         if (!live) B.from = '';
         B.prev = boss;
 
-        drawBackFx(g, env, t, P, vis, warnT, introK, entranceMode, bt);
+        drawBackFx(g, env, t, P, vis, warnT, introK, entranceMode, activeTransform ? transBt : bt);
+        if (view.enraged && !activeTransform && (vis === 'busy' || vis === 'warn')) {
+          // 怒气恶魔：更旺的火焰气场（干净盯梢保持克制，不冒红 !）
+          for (var ef = 0; ef < 6; ef++) {
+            var ex = BX - 210 + ef * 84;
+            var edgeE = Math.abs(ef - 2.5) / 2.5;
+            var eh = (58 + 86 * edgeE + 18 * Math.sin(t * 12 + ef * 1.7)) * (vis === 'warn' ? 1.15 : 0.82);
+            flame(g, ex, 548, 20, eh, Math.sin(t * 11 + ef) * 6, K.ember, 4);
+            flame(g, ex, 548, 11, eh * 0.58, Math.sin(t * 13 + ef) * 4, K.lavaHot, 0);
+          }
+        }
         drawBossBack(g, env, t, P);
         drawDesk(g, env, t, P, lampAlpha(env), vis);
         drawBossFront(g, env, t, P);
@@ -1974,6 +2029,7 @@
         drawEmbers(g, t, (vis === 'busy' || transformOn) ? 0.9 : (vis === 'warn' ? 1 : (vis === 'watch' ? 0.35 : 0)),
           vis === 'warn' ? 1.8 : 1);
         drawBadge(g, t, vis, warnT);
+        if (env.fakeoutFlash > 0.01) drawFakeoutBubble(g, env, t);
       } catch (e) {
         if (!B.warned) {
           B.warned = true;

@@ -3,7 +3,7 @@
   'use strict';
 
   var content = {
-    version: '0.4.0',
+    version: '0.5.1',
 
     rules: {
       daySeconds: 60,
@@ -21,7 +21,21 @@
       slackRate: 8.0,
       workPerLevel: 0.20,
       slackPerLevel: 0.25,
-      warnPerLevel: 0.10
+      warnPerLevel: 0.10,
+      greedStep: 0.8,
+      greedMaxStacks: 5,
+      greedMultPerStack: 0.20,
+      fakeoutBonus: 10,
+      angerMax: 100,
+      angerLagThreshold: 0.15,
+      angerLagRate: 9,
+      angerDecayRate: 3,
+      angerCaughtGain: 25,
+      demonCoinMult: 1.5,
+      demonWarnMult: 0.9,
+      demonWarnMin: 0.45,
+      demonTransformTime: 1.65,
+      demonFakeOutChance: 0.30
     },
 
     upgrades: {
@@ -69,7 +83,7 @@
       busy: { base: 3.0, spread: 2.5, perDay: 0.08, min: 2.0, max: 5.5 },
       warn: { base: 1.0, perDay: 0.04, min: 0.5, perLevel: 0.10 },
       watch: { base: 1.5, perDay: 0.12, max: 3.5 },
-      fakeOut: { fromDay: 3, chance: 0.20 }
+      fakeOut: { fromDay: 3, chance: 0.30 }
     }
   };
 
@@ -112,8 +126,9 @@
     return content.scenes[content.defaultSceneId] || null;
   }
 
-  // Selection hooks: day 11+ the boss transforms into the Demon Boss.
+  // Selection hooks: day 11+ permanent Demon Boss; Day 1-10 enraged bosses also use demon art.
   function selectBoss(day, meta) {
+    if (meta && meta.enraged === true) return 'demon';
     if (content.demonFromDay && day >= content.demonFromDay) return 'demon';
     return content.defaultBossId;
   }

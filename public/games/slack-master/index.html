@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app" data-state="menu" data-boss="busy" data-slacking="false" data-stunned="false">
+<div id="app" data-state="menu" data-boss="busy" data-slacking="false" data-stunned="false" data-enraged="false">
   <div id="stage">
     <canvas id="game" width="720" height="1280" aria-label="Slack Master"></canvas>
     <div id="ui">
@@ -36,7 +36,18 @@
             <svg class="heart full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6C9.2 18.5 2.7 14.2 2.7 9.2 2.7 6.3 4.9 4.2 7.6 4.2c1.8 0 3.3 1 4.4 2.6 1.1-1.6 2.6-2.6 4.4-2.6 2.7 0 4.9 2.1 4.9 5 0 5-6.5 9.3-9.3 11.4z"/></svg>
             <svg class="heart full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6C9.2 18.5 2.7 14.2 2.7 9.2 2.7 6.3 4.9 4.2 7.6 4.2c1.8 0 3.3 1 4.4 2.6 1.1-1.6 2.6-2.6 4.4-2.6 2.7 0 4.9 2.1 4.9 5 0 5-6.5 9.3-9.3 11.4z"/></svg>
           </div>
-          <div class="coins"><span class="coin-dot coin-dot-hud" aria-hidden="true"></span><span id="hud-coins">0</span></div>
+        </div>
+        <div class="hud-row hud-row-econ">
+          <div class="coin-cluster">
+            <div class="coin-line coin-banked"><span class="coin-dot coin-dot-hud" aria-hidden="true"></span><span class="econ-label" id="hud-coins-label">已入账</span><span id="hud-coins">0</span></div>
+            <div class="coin-line coin-pending"><span class="econ-label" id="hud-pending-label">待入账</span><span id="hud-pending">0</span><span id="hud-greed" class="greed">×1.0</span>
+              <span class="greed-pips" id="hud-greed-pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+          </div>
+          <div class="anger-wrap" id="hud-anger">
+            <div class="anger-top"><span class="anger-label" id="hud-anger-label">老板怒火</span><span class="anger-pct" id="hud-anger-pct">0%</span></div>
+            <div class="bar anger-bar"><div class="bar-fill" id="anger-fill"></div></div>
+          </div>
         </div>
       </div>
 
@@ -131,8 +142,21 @@
                 </svg>
               </div>
               <div class="tut-text">
-                <div class="tut-step-title" id="tut-3-title">盯梢前松手</div>
-                <div class="tut-step-desc" id="tut-3-desc">看到“?”后，最后 <b class="gold-num">0.15 秒</b>松手 +5 金币；老板正对你时别摸鱼，被看到才会冒 !</div>
+                <div class="tut-step-title" id="tut-3-title">盯梢前松手 / 赌假动作</div>
+                <div class="tut-step-desc" id="tut-3-desc">“?”最后 <b class="gold-num">0.15 秒</b>松手 +5；一直按住撑过假动作 +10；老板真回头看会被抓</div>
+              </div>
+            </div>
+            <div class="tut-step">
+              <div class="tut-icon tut-icon-anger">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M8 30c2-8 7-12 12-13l-1-5 5 4 5-4-1 5c5 1 10 5 12 13-4-3-7-4-10-4 2 4 2 8 1 12-2-4-5-7-8-8-3 1-6 4-8 8-1-4-1-8 1-12-3 0-6 1-8 4z" fill="#ff7a59" stroke="#16202b" stroke-width="3.2" stroke-linejoin="round"/>
+                  <path d="M17 27l5 3M31 27l-5 3" stroke="#16202b" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M19 36h10" stroke="#16202b" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="tut-text">
+                <div class="tut-step-title" id="tut-4-title">老板怒火</div>
+                <div class="tut-step-desc" id="tut-4-desc">工作落后或被抓好怒涨，满 100 当场变成恶魔；恶魔时待入账 ×1.5、预警更短、假动作更多</div>
               </div>
             </div>
           </div>

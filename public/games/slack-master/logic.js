@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '0.4.0';
+  var VERSION = '0.5.1';
   var UPGRADE_KEYS = ['work', 'slack', 'warn'];
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -72,6 +72,15 @@
     var progress = 0;
     var runCoins = 0;
     var hearts = R.maxHearts;
+    var pendingCoins = 0;
+    var greedStacks = 0;
+    var greedTimer = 0;
+    var anger = 0;
+    var enraged = false;
+    var transforming = false;
+    var transformT = 0;
+    var transformTimer = 0;
+    var forcedWillFake = null;
 
     var stun = 0;
     var stunned = false;
@@ -89,6 +98,7 @@
 
     var caughtFlash = 0;
     var perfectFlash = 0;
+    var fakeoutFlash = 0;
     var shake = 0;
 
     var summary = null;
@@ -109,7 +119,7 @@
 
     /* ---- content resolution ---- */
     function resolveBoss() {
-      var chosen = C.selectBoss(day, { day: day, state: state });
+      var chosen = C.selectBoss(day, { day: day, state: state, enraged: enraged });
       var def = C.getBoss(chosen) || C.getBoss(C.defaultBossId);
       if (!def) def = C.bosses[C.defaultBossId];
       bossDef = def;
@@ -137,9 +147,12 @@
     }
     function workRateValue() { return R.workRate * (1 + R.workPerLevel * upgrades.work); }
     function slackRateValue() { return R.slackRate * (1 + R.slackPerLevel * upgrades.slack); }
+    function greedMultValue() { return 1 + R.greedMultPerStack * greedStacks; }
     function warnDurationValue() {
       var w = pacing().warn;
-      return Math.max(w.min, w.base - w.perDay * (day - 1)) + w.perLevel * upgrades.warn;
+      var dur = Math.max(w.min, w.base - w.perDay * (day - 1)) + w.perLevel * upgrades.warn;
+      if (bossId === 'demon') dur = Math.max(R.demonWarnMin, dur * R.demonWarnMult);
+      return dur;
     }
     function watchDurationValue() {
       var wa = pacing().watch;
@@ -154,6 +167,11 @@
       return o.base + rng() * o.spread;
     }
     function fakeOutRoll() {
+      if (forcedWillFake !== null) {
+        var forced = forcedWillFake;
+        forcedWillFake = null;
+        return forced;
+      }
       var f = pacing().fakeOut;
       return day >= f.fromDay && rng() < f.chance;
     }
@@ -184,6 +202,15 @@
         quota: quota,
         progress: progress,
         runCoins: runCoins,
+        pendingCoins: pendingCoins,
+        greedStacks: greedStacks,
+        greedTimer: greedTimer,
+        greedMult: greedMultValue(),
+        anger: anger,
+        enraged: enraged,
+        transforming: transforming,
+        transformT: transforming ? transformT : 0,
+        fakeoutFlash: fakeoutFlash,
         bankedCoins: bankedCoins,
         hearts: hearts,
         bossId: bossId,
@@ -230,6 +257,14 @@
         quota: quota,
         progress: progress,
         runCoins: runCoins,
+        pendingCoins: pendingCoins,
+        greedStacks: greedStacks,
+        greedMult: greedMultValue(),
+        anger: enraged ? (R.angerMax || 100) : (day >= (C.demonFromDay || 11) ? 0 : anger),
+        enraged: enraged,
+        transforming: transforming,
+        transformT: transforming ? transformT : 0,
+        fakeoutFlash: fakeoutFlash,
         hearts: hearts,
         bossId: bossId,
         sceneId: sceneId,
@@ -247,12 +282,65 @@
     }
 
     /* ---- boss state machine & settlement ---- */
+    function resetGreed() {
+      greedStacks = 0;
+      greedTimer = 0;
+    }
+
+    function bankPending() {
+      var amt = pendingCoins > 0 ? pendingCoins : 0;
+      runCoins += amt;
+      pendingCoins = 0;
+      resetGreed();
+      if (amt > 0) emitSfx('bank');
+      return amt;
+    }
+
+    function finishTransform() {
+      transforming = false;
+      transformT = 0;
+      transformTimer = 0;
+      bossState = 'busy';
+      var opening = openingBusyDurationValue();
+      bossDur = opening;
+      bossTimer = opening;
+      warnT = 0;
+      willFake = false;
+      perfectAwarded = false;
+    }
+
+    function beginEnrage(force) {
+      if (state !== 'playing' || transforming || enraged) return false;
+      if (bossId === 'demon') return false;
+      if (!force && day >= (C.demonFromDay || 11)) return false;
+      // pending coins are banked safely before the transformation; input is locked.
+      forceReleaseAll();
+      stun = 0;
+      stunned = false;
+      enraged = true;
+      anger = R.angerMax || 100;
+      bossId = 'demon';
+      bossDef = C.getBoss('demon') || bossDef;
+      transforming = true;
+      transformT = 0;
+      transformTimer = R.demonTransformTime || 1.65;
+      bossState = 'busy';
+      bossDur = transformTimer;
+      bossTimer = transformTimer;
+      warnT = 0;
+      willFake = false;
+      perfectAwarded = false;
+      emitSfx('demonIntro');
+      return true;
+    }
+
     function enterBossState(next) {
       bossState = next;
       if (next === 'busy') {
         bossDur = busyDurationValue();
         bossTimer = bossDur;
         warnT = 0;
+        willFake = false;
       } else if (next === 'warn') {
         warnDur = warnDurationValue();
         bossDur = warnDur;
@@ -265,12 +353,18 @@
         bossDur = watchDurationValue();
         bossTimer = bossDur;
         warnT = 0;
+        willFake = false;
         emitSfx('watch');
       }
     }
 
     function settleDay(success, reason) {
       var completedDay = day;
+      if (success) bankPending();
+      else {
+        pendingCoins = 0;
+        resetGreed();
+      }
       var earned = Math.round(runCoins);
       if (success) {
         bankedCoins += earned;
@@ -309,12 +403,21 @@
 
     function resetToMenu() {
       state = 'menu';
-      forceReleaseAll();
+      forceReleaseAll(true);
       timeLeft = R.daySeconds;
       quota = quotaFor(day);
       progress = 0;
       runCoins = 0;
       hearts = R.maxHearts;
+      pendingCoins = 0;
+      resetGreed();
+      anger = 0;
+      enraged = false;
+      transforming = false;
+      transformT = 0;
+      transformTimer = 0;
+      forcedWillFake = null;
+      fakeoutFlash = 0;
       stun = 0;
       stunned = false;
       bossState = 'busy';
@@ -348,6 +451,15 @@
       progress = 0;
       runCoins = 0;
       hearts = R.maxHearts;
+      pendingCoins = 0;
+      resetGreed();
+      anger = 0;
+      enraged = false;
+      transforming = false;
+      transformT = 0;
+      transformTimer = 0;
+      forcedWillFake = null;
+      fakeoutFlash = 0;
       stun = 0;
       stunned = false;
       caughtFlash = 0;
@@ -390,7 +502,7 @@
 
     /* ---- input ---- */
     function canPressNow() {
-      return state === 'playing' && !stunned && stun <= 0 && !needRelease;
+      return state === 'playing' && !stunned && stun <= 0 && !needRelease && !transforming;
     }
 
     function checkPerfect() {
@@ -408,8 +520,11 @@
 
     function handleCaught() {
       if (state !== 'playing' || bossState !== 'watch' || !slacking) return false;
-      if (stun > 0 || stunned) return false;
+      if (stun > 0 || stunned || transforming) return false;
+      var lost = pendingCoins;
       slacking = false;
+      pendingCoins = 0;
+      resetGreed();
       hearts = Math.max(0, hearts - 1);
       stun = R.stunTime;
       stunned = true;
@@ -418,8 +533,12 @@
       needRelease = true;
       coinSfxTimer = 0;
       emitSfx('caught');
+      if (lost > 0) emitSfx('pendingLost');
       if (hearts <= 0) {
         beginEnding(false, 'hearts');
+      } else if (day < (C.demonFromDay || 11) && !enraged) {
+        anger = Math.min(R.angerMax, anger + R.angerCaughtGain);
+        if (anger >= R.angerMax) beginEnrage();
       }
       return true;
     }
@@ -428,10 +547,18 @@
       if (input.pointerId === null && !input.space) needRelease = false;
       var was = slacking;
       slacking = false;
+      if (state === 'playing') {
+        if (pendingCoins > 0) bankPending();
+        else resetGreed();
+      }
       if (was && playerInitiated && state === 'playing') checkPerfect();
     }
 
-    function forceReleaseAll() {
+    function forceReleaseAll(skipBank) {
+      if (!skipBank && state === 'playing') {
+        if (pendingCoins > 0) bankPending();
+        else resetGreed();
+      }
       input.pointerId = null;
       input.space = false;
       slacking = false;
@@ -439,7 +566,7 @@
     }
 
     function pointerDown(id) {
-      if (state !== 'playing') return false;
+      if (state !== 'playing' || transforming) return false;
       if (input.pointerId !== null) return false;
       input.pointerId = id;
       if (canPressNow()) {
@@ -457,7 +584,7 @@
     }
 
     function spaceDown() {
-      if (state !== 'playing') return false;
+      if (state !== 'playing' || transforming) return false;
       if (input.space) return false;
       input.space = true;
       if (canPressNow()) {
@@ -478,11 +605,38 @@
     function decayFx(dt) {
       if (caughtFlash > 0) caughtFlash = Math.max(0, caughtFlash - dt / 0.6);
       if (perfectFlash > 0) perfectFlash = Math.max(0, perfectFlash - dt / 0.5);
+      if (fakeoutFlash > 0) fakeoutFlash = Math.max(0, fakeoutFlash - dt / 0.6);
       if (shake > 0) shake = Math.max(0, shake - (14 / 0.35) * dt);
+    }
+
+    function updateAnger(dt) {
+      if (day >= (C.demonFromDay || 11) || enraged || transforming) return;
+      if (anger >= R.angerMax) {
+        beginEnrage();
+        return;
+      }
+      var elapsed = R.daySeconds - timeLeft;
+      var planned = quota > 0 ? quota * elapsed / R.daySeconds : 0;
+      var deficit = planned - progress;
+      if (progress < quota && deficit > quota * R.angerLagThreshold) {
+        anger = Math.min(R.angerMax, anger + R.angerLagRate * dt);
+      } else if (anger > 0) {
+        anger = Math.max(0, anger - R.angerDecayRate * dt);
+      }
+      if (anger >= R.angerMax && hearts > 0) beginEnrage();
     }
 
     function updatePlaying(dt) {
       decayFx(dt);
+
+      // 怒气触发的中途变身：时间、老板状态机、资源、眩晕全部冻结，只推进演出
+      if (transforming) {
+        var transDur = R.demonTransformTime || 1.65;
+        transformTimer -= dt;
+        transformT = clamp(1 - transformTimer / transDur, 0, 1);
+        if (transformTimer <= 0) finishTransform();
+        return;
+      }
 
       // stun
       if (stun > 0) {
@@ -506,22 +660,40 @@
         if (bossState === 'busy') {
           enterBossState('warn');
         } else if (bossState === 'warn') {
-          if (willFake) enterBossState('busy');
-          else enterBossState('watch');
+          if (willFake) {
+            // 假动作：玩家还按着就拿 +10，继续摸鱼、保留倍率；已松手则没有 +10
+            if (slacking) {
+              runCoins += R.fakeoutBonus;
+              fakeoutFlash = 1;
+              emitSfx('fakeoutWin');
+            }
+            enterBossState('busy');
+          } else {
+            enterBossState('watch');
+          }
         } else if (bossState === 'watch') {
           enterBossState('busy');
         }
       }
       // being on the phone while watched = caught
+      var caughtThisTick = false;
       if (slacking && bossState === 'watch') {
         if (handleCaught()) {
-          if (state !== 'playing') return;
+          caughtThisTick = true;
+          if (state !== 'playing' || transforming) return;
         }
       }
 
       // resources
       if (slacking) {
-        runCoins += slackRateValue() * dt;
+        var demonMult = bossId === 'demon' ? R.demonCoinMult : 1;
+        pendingCoins += slackRateValue() * greedMultValue() * demonMult * dt;
+        greedTimer += dt;
+        while (greedTimer >= R.greedStep && greedStacks < R.greedMaxStacks) {
+          greedTimer -= R.greedStep;
+          greedStacks += 1;
+        }
+        if (greedStacks >= R.greedMaxStacks) greedTimer = 0;
         coinSfxTimer += dt;
         if (coinSfxTimer >= R.coinSfxInterval) {
           coinSfxTimer -= R.coinSfxInterval;
@@ -530,6 +702,10 @@
       } else {
         progress = Math.min(quota, progress + workRateValue() * dt);
       }
+
+      // anger rises only when work lags behind the clock, or from catches
+      if (!caughtThisTick) updateAnger(dt);
+      if (transforming || state !== 'playing') return;
 
       // clock
       timeLeft -= dt;
@@ -573,6 +749,15 @@
       progress = 0;
       runCoins = 0;
       hearts = R.maxHearts;
+      pendingCoins = 0;
+      resetGreed();
+      anger = 0;
+      enraged = false;
+      transforming = false;
+      transformT = 0;
+      transformTimer = 0;
+      forcedWillFake = null;
+      fakeoutFlash = 0;
       stun = 0;
       stunned = false;
       caughtFlash = 0;
@@ -627,6 +812,7 @@
           bossDur = busyDurationValue();
           bossTimer = bossDur;
           warnT = 0;
+          willFake = false;
         } else if (next === 'warn') {
           bossState = 'warn';
           warnDur = warnDurationValue();
@@ -641,6 +827,7 @@
           bossDur = watchDurationValue();
           bossTimer = bossDur;
           warnT = 0;
+          willFake = false;
           emitSfx('watch');
           if (slacking && state === 'playing') handleCaught();
         }
@@ -662,6 +849,26 @@
         var v = Number(n);
         runCoins = isFinite(v) ? Math.max(0, v) : 0;
       },
+      setPending: function (n) {
+        var v = Number(n);
+        pendingCoins = isFinite(v) ? Math.max(0, v) : 0;
+      },
+      setGreedStacks: function (n) {
+        var v = Number(n);
+        greedStacks = isFinite(v) ? clamp(Math.floor(v), 0, R.greedMaxStacks) : 0;
+        greedTimer = 0;
+      },
+      setAnger: function (n) {
+        var v = Number(n);
+        anger = isFinite(v) ? clamp(v, 0, R.angerMax) : 0;
+      },
+      forceEnrage: function () {
+        return beginEnrage(true);
+      },
+      setWillFake: function (v) {
+        forcedWillFake = !!v;
+        return true;
+      },
       addBankedCoins: function (n) {
         var v = Number(n);
         if (!isFinite(v)) return false;
@@ -679,10 +886,7 @@
           input.pointerId = null;
           input.space = false;
           needRelease = false;
-          if (slacking) {
-            slacking = false;
-            if (state === 'playing') checkPerfect();
-          }
+          if (slacking) doRelease(true);
         }
         return true;
       },
@@ -690,9 +894,13 @@
         var d = readInt(n, day, 1, 99999);
         day = d;
         if (state === 'summary' || state === 'ending') {
+          enraged = false;
+          anger = 0;
           resetToMenu();
           return true;
         }
+        enraged = false;
+        anger = 0;
         resolveBoss();
         resolveScene();
         resetRunFields(state === 'playing' || state === 'paused');
