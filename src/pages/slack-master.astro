@@ -1,0 +1,734 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+const gameUrl = '/games/slack-master/';
+---
+
+<BaseLayout
+  title="Slack Master / 摸鱼大师"
+  description="老板眼皮底下按住摸鱼，松开秒切装忙。在老板回头前收手，把带薪摸鱼练成一门手艺。"
+  image="/projects/slack-master-og.png"
+>
+  <SiteHeader />
+  <main class="game-page">
+    <section class="game-hero">
+      <div class="wrap game-hero-grid">
+        <div class="game-hero-copy" data-reveal>
+          <p class="eyebrow">Playable / 2026 · Browser game</p>
+          <h1 class="game-title">
+            <span class="game-title-zh">摸鱼大师</span>
+            <span class="game-title-en">Slack Master</span>
+          </h1>
+          <p class="game-lede">
+            老板眼皮底下按住摸鱼，松开秒切装忙。在老板回头前收手，把带薪摸鱼练成一门手艺。
+          </p>
+          <div class="game-actions">
+            <a class="game-play" href={gameUrl} data-astro-reload>
+              开始摸鱼 <span aria-hidden="true">↗</span>
+            </a>
+            <a class="game-secondary" href="#how">玩法说明</a>
+          </div>
+          <dl class="game-facts">
+            <div><dt>一局</dt><dd>60 秒</dd></div>
+            <div><dt>操作</dt><dd>单键按住 / 松开</dd></div>
+            <div><dt>平台</dt><dd>手机 · 桌面浏览器</dd></div>
+          </dl>
+        </div>
+
+        <figure class="game-phone" data-reveal style="--i:1">
+          <div class="game-phone-frame">
+            <img
+              src="/projects/slack-master-hero.webp"
+              alt="摸鱼大师实机画面：员工在老板眼皮底下举着手机摸鱼"
+              width="600"
+              height="1067"
+            />
+          </div>
+          <figcaption>按住 = 摸鱼 / 松开 = 装忙</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap game-section" id="how" aria-labelledby="how-title">
+      <header class="game-section-head" data-reveal>
+        <p class="eyebrow">01 / How to play</p>
+        <h2 id="how-title">一个动作，三种心跳。</h2>
+      </header>
+
+      <div class="game-steps">
+        <article class="game-step" data-reveal style="--i:0">
+          <span class="game-step-no">01</span>
+          <h3>按住 = 摸鱼</h3>
+          <p>按住鼠标、空格或屏幕，金币持续上涨，工作进度暂停。<code>8.0 / s</code> 起。</p>
+        </article>
+        <article class="game-step" data-reveal style="--i:1">
+          <span class="game-step-no">02</span>
+          <h3>松开 = 装忙</h3>
+          <p>立刻切回表格敲键盘，工作进度上涨。<code>2.0 / s</code> 起，在 60 秒内做完当天配额。</p>
+        </article>
+        <article class="game-step" data-reveal style="--i:2">
+          <span class="game-step-no">03</span>
+          <h3>盯梢前松手</h3>
+          <p>老板头顶冒出「?」就是预警。最后 0.15 秒松手触发完美收手，额外 <code>+5</code> 金币。</p>
+        </article>
+      </div>
+
+      <p class="game-note" data-reveal>
+        老板正对你时别摸鱼——只有真的被抓，才会冒出红色「!」和暴怒脸。每次预警最多拿一次完美收手。
+      </p>
+    </section>
+
+    <section class="wrap game-section" id="gallery" aria-labelledby="gallery-title">
+      <header class="game-section-head" data-reveal>
+        <p class="eyebrow">02 / Screens</p>
+        <h2 id="gallery-title">老板回头的那一刻。</h2>
+      </header>
+
+      <div class="game-gallery">
+        <figure data-reveal style="--i:0">
+          <img
+            src="/projects/slack-master-perfect.webp"
+            alt="完美收手：倒计时最后 0.15 秒松手，弹出 PERFECT +5"
+            width="600"
+            height="1067"
+            loading="lazy"
+          />
+          <figcaption><span>01 / 完美收手</span><span>PERFECT +5</span></figcaption>
+        </figure>
+        <figure data-reveal style="--i:1">
+          <img
+            src="/projects/slack-master-caught.webp"
+            alt="被老板抓包：红屏、红色感叹号与员工瞳孔地震"
+            width="600"
+            height="1067"
+            loading="lazy"
+          />
+          <figcaption><span>02 / 被抓住了</span><span>-1 ♥</span></figcaption>
+        </figure>
+        <figure data-reveal style="--i:2">
+          <img
+            src="/projects/slack-master-demon.webp"
+            alt="第 11 天，普通老板变身为恶魔老板，画面出现 DEMON BOSS 横幅"
+            width="600"
+            height="1067"
+            loading="lazy"
+          />
+          <figcaption><span>03 / 第 11 天</span><span>DEMON BOSS</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap game-section" id="progression" aria-labelledby="progression-title">
+      <header class="game-section-head" data-reveal>
+        <p class="eyebrow">03 / Progression</p>
+        <h2 id="progression-title">越摸越强，直到老板黑化。</h2>
+      </header>
+
+      <div class="game-progress-grid">
+        <div class="game-upgrades" data-reveal>
+          <div class="game-upgrade">
+            <span class="game-upgrade-no">01</span>
+            <div>
+              <h3>工作速度</h3>
+              <p>装忙更快，更早做完配额。</p>
+            </div>
+            <span class="game-upgrade-val">0 → 20 级</span>
+          </div>
+          <div class="game-upgrade">
+            <span class="game-upgrade-no">02</span>
+            <div>
+              <h3>摸鱼收益</h3>
+              <p>每秒钟摸到的金币更多。</p>
+            </div>
+            <span class="game-upgrade-val">0 → 8 级</span>
+          </div>
+          <div class="game-upgrade">
+            <span class="game-upgrade-no">03</span>
+            <div>
+              <h3>预警直觉</h3>
+              <p>老板抬头更早，完美窗口更宽。</p>
+            </div>
+            <span class="game-upgrade-val">0 → 4 级</span>
+          </div>
+          <p class="game-upgrade-foot">
+            金币过关入账，三条升级线永久保留。失败只丢当天金币，不会丢工位。
+          </p>
+        </div>
+
+        <aside class="game-milestone" data-reveal style="--i:1">
+          <p class="game-milestone-day">Day 11</p>
+          <h3>普通老板<br />黑化成恶魔。</h3>
+          <p>
+            法阵、红雷、白闪、冲击波，1.65 秒变身演出。之后每天开场都有恶魔登场——节奏和普通老板一样，压力一样大。
+          </p>
+          <p class="game-milestone-foot">3 条升级线 · 32 级 · 无尽天数</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="game-cta" aria-labelledby="cta-title">
+      <div class="wrap game-cta-inner" data-reveal>
+        <div>
+          <p class="eyebrow">Ready?</p>
+          <h2 id="cta-title">老板回头之前，再摸一把。</h2>
+        </div>
+        <a class="game-play" href={gameUrl} data-astro-reload>
+          立即开始 <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .game-page {
+    --game-gold: #ffc94a;
+    --game-red: #ff5d5d;
+    --game-ink: #11161d;
+  }
+
+  .game-hero {
+    position: relative;
+    overflow: hidden;
+    margin-top: 0;
+    padding: clamp(56px, 8vh, 104px) 0 clamp(56px, 7vh, 88px);
+    background:
+      radial-gradient(46% 62% at 78% 34%, rgba(255, 201, 74, .09), transparent 70%),
+      radial-gradient(38% 52% at 10% 82%, rgba(84, 224, 211, .09), transparent 72%),
+      var(--paper);
+  }
+
+  .game-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(242, 239, 232, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(242, 239, 232, .035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 88%);
+    pointer-events: none;
+  }
+
+  .game-hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 330px);
+    align-items: center;
+    gap: clamp(40px, 7vw, 96px);
+  }
+
+  .game-title {
+    margin: 0;
+    font-weight: 700;
+    line-height: .9;
+    letter-spacing: -.06em;
+  }
+
+  .game-title-zh {
+    display: block;
+    font-size: clamp(60px, 8vw, 108px);
+    color: var(--black);
+  }
+
+  .game-title-en {
+    display: block;
+    margin-top: 20px;
+    color: var(--game-gold);
+    font-family: var(--mono);
+    font-size: clamp(14px, 1.7vw, 20px);
+    font-weight: 700;
+    letter-spacing: .22em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .game-lede {
+    max-width: 34em;
+    margin: 30px 0 34px;
+    color: var(--muted);
+    font-size: clamp(17px, 1.7vw, 20px);
+    line-height: 1.75;
+  }
+
+  .game-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+
+  .game-play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    min-height: 52px;
+    padding: 0 24px;
+    border: 1px solid var(--game-gold);
+    background: var(--game-gold);
+    color: var(--game-ink);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-decoration: none;
+    transition:
+      background-color 180ms ease-out,
+      border-color 180ms ease-out,
+      color 180ms ease-out,
+      transform 220ms var(--ease-out);
+  }
+
+  .game-play:hover,
+  .game-play:focus-visible {
+    border-color: var(--black);
+    background: var(--black);
+    color: var(--paper);
+    transform: translateY(-2px);
+  }
+
+  .game-secondary {
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-decoration: none;
+    transition: color 150ms ease-out, border-color 150ms ease-out;
+  }
+
+  .game-secondary:hover,
+  .game-secondary:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .game-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    max-width: 540px;
+    margin: 42px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .game-facts dt {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  .game-facts dd {
+    margin: 7px 0 0;
+    color: var(--black);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .game-phone {
+    justify-self: end;
+    width: min(100%, 330px);
+    margin: 0;
+  }
+
+  .game-phone-frame {
+    padding: 10px;
+    border: 1px solid var(--rule);
+    border-radius: 28px;
+    background: linear-gradient(155deg, #17201e, #0b0f0e);
+    box-shadow:
+      0 34px 80px rgba(0, 0, 0, .5),
+      0 0 0 1px rgba(255, 201, 74, .12),
+      0 0 70px rgba(255, 201, 74, .08);
+  }
+
+  .game-phone-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 19px;
+  }
+
+  .game-phone figcaption {
+    margin-top: 14px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .game-section {
+    margin-top: clamp(72px, 9vw, 112px);
+  }
+
+  .game-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 32px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .game-section-head .eyebrow {
+    margin: 0 0 14px;
+    font-family: var(--mono);
+  }
+
+  .game-section-head h2 {
+    max-width: 18em;
+    margin: 0;
+    font-size: clamp(28px, 4vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -.04em;
+  }
+
+  .game-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .game-step {
+    padding: 24px 28px 30px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .game-step:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .game-step:last-child {
+    padding-right: 0;
+  }
+
+  .game-step-no {
+    display: block;
+    margin-bottom: 18px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+  }
+
+  .game-step h3 {
+    margin: 0 0 10px;
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  .game-step p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  .game-step code {
+    color: var(--game-gold);
+    font-family: var(--mono);
+    font-size: .86em;
+  }
+
+  .game-note {
+    max-width: 62em;
+    margin: 24px 0 0;
+    padding-left: 16px;
+    border-left: 2px solid var(--game-gold);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .game-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .game-gallery figure {
+    margin: 0;
+    padding: 10px;
+    border: 1px solid var(--rule);
+    background: #0f1513;
+  }
+
+  .game-gallery img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    border: 1px solid rgba(242, 239, 232, .1);
+  }
+
+  .game-gallery figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 4px 4px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .game-progress-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+
+  .game-upgrades {
+    border-top: 1px solid var(--rule);
+  }
+
+  .game-upgrade {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 4px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .game-upgrade-no {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+  }
+
+  .game-upgrade h3 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .game-upgrade p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .game-upgrade-val {
+    color: var(--game-gold);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+
+  .game-upgrade-foot {
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .game-milestone {
+    padding: 28px;
+    border: 1px solid rgba(255, 93, 93, .32);
+    background:
+      radial-gradient(80% 80% at 100% 0%, rgba(255, 93, 93, .14), transparent 68%),
+      radial-gradient(70% 70% at 0% 100%, rgba(255, 201, 74, .08), transparent 70%),
+      #0f1513;
+  }
+
+  .game-milestone-day {
+    margin: 0 0 22px;
+    color: var(--game-red);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+
+  .game-milestone h3 {
+    margin: 0 0 16px;
+    font-size: clamp(26px, 3vw, 36px);
+    line-height: 1.08;
+    letter-spacing: -.03em;
+  }
+
+  .game-milestone > p:not(.game-milestone-day):not(.game-milestone-foot) {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .game-milestone-foot {
+    margin: 24px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .game-cta {
+    margin-top: clamp(72px, 9vw, 112px);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(46% 120% at 82% 50%, rgba(255, 201, 74, .08), transparent 72%),
+      transparent;
+  }
+
+  .game-cta-inner {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .game-cta .eyebrow {
+    margin: 0 0 14px;
+    font-family: var(--mono);
+  }
+
+  .game-cta h2 {
+    margin: 0;
+    font-size: clamp(28px, 4.6vw, 52px);
+    line-height: 1.08;
+    letter-spacing: -.04em;
+  }
+
+  @media (max-width: 1000px) {
+    .game-hero-grid {
+      grid-template-columns: 1fr;
+      gap: 44px;
+    }
+
+    .game-phone {
+      justify-self: center;
+      width: min(76vw, 280px);
+    }
+
+    .game-progress-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .game-hero {
+      padding-top: 44px;
+    }
+
+    .game-title-zh {
+      font-size: clamp(52px, 15vw, 76px);
+    }
+
+    .game-title-en {
+      margin-top: 16px;
+    }
+
+    .game-lede {
+      margin: 24px 0 28px;
+      font-size: 16px;
+    }
+
+    .game-facts {
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .game-facts dd {
+      font-size: 12px;
+    }
+
+    .game-phone {
+      width: min(68vw, 240px);
+    }
+
+    .game-section-head {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .game-steps {
+      grid-template-columns: 1fr;
+    }
+
+    .game-step {
+      padding: 22px 0 24px;
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .game-step:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .game-step:last-child {
+      padding-bottom: 0;
+    }
+
+    .game-gallery {
+      grid-template-columns: repeat(3, minmax(68vw, 1fr));
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .game-gallery figure {
+      scroll-snap-align: start;
+    }
+
+    .game-upgrade {
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .game-upgrade-val {
+      grid-column: 2;
+      margin-top: 2px;
+    }
+
+    .game-milestone {
+      padding: 22px;
+    }
+
+    .game-cta-inner {
+      align-items: flex-start;
+      flex-direction: column;
+      padding-top: 36px;
+      padding-bottom: 36px;
+    }
+  }
+</style>
