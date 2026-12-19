@@ -8,7 +8,7 @@ demo: https://l0vemiku.github.io/Readout/
 logo: /projects/readout.svg
 repo: https://github.com/l0veMiku/Readout
 featured: true
-order: 1
+order: 2
 ---
 
 ## 问题

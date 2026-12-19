@@ -7,7 +7,7 @@ stack: ["TypeScript", "Vite", "GitHub API"]
 logo: /projects/holocard.svg
 repo: https://github.com/l0veMiku/HoloCard
 featured: true
-order: 2
+order: 3
 ---
 
 ## 问题

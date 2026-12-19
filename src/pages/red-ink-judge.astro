@@ -1,0 +1,1091 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+const gameUrl = '/games/red-ink-judge/index.html';
+
+const enemies = [
+  {
+    id: 'toad',
+    name: '吹牛的蛤蟆',
+    tag: '教学',
+    hp: '气焰 22',
+    line: '护词「能」；删掉「我」让两句一起反噬，删掉「大象 / 池塘」让吞下落空。',
+    alt: '吹牛的蛤蟆战斗画面：月夜芦苇荡戏台与多层词条木偶',
+  },
+  {
+    id: 'ad',
+    name: '广告词',
+    tag: '普通',
+    hp: '气焰 44',
+    line: '护词「永久 / 绝不」；反伤 6、回复 2。巨型针筒暴刺，弹簧小瓶弹射。',
+    alt: '广告词战斗画面：雨夜广告墙与药瓶、金印木偶',
+  },
+  {
+    id: 'notice',
+    name: '啰嗦的通知',
+    tag: '普通',
+    hp: '气焰 44',
+    line: '护词「本周 / 认真」；双主语、双宾语。红勾重章、扫把风暴、文件雪崩。',
+    alt: '啰嗦的通知战斗画面：贴满通知的黑板教室与卷轴木偶',
+  },
+  {
+    id: 'contrarian',
+    name: '杠精',
+    tag: '精英',
+    hp: '气焰 58',
+    line: '护词「永远」×2；每 2 回合反改一个词。两只喇叭墨浪对轰。',
+    alt: '杠精战斗画面：红黑撕裂戏台上的双脸木偶',
+  },
+  {
+    id: 'clickbait',
+    name: '标题党',
+    tag: '精英',
+    hp: '气焰 64',
+    line: '护词「纷纷」；「看哭」蓄力 1 回合打 28。闪电、泪洪、纸飞机暴雨。',
+    alt: '标题党战斗画面：破损印刷厂中的巨眼木偶与红色惊叹号',
+  },
+  {
+    id: 'bureaucrat',
+    name: '官腔',
+    tag: 'BOSS',
+    hp: '气焰 72',
+    line: '护词「高度 / 认真 / 尽快」；每 2 回合往牌堆塞废稿。官威大印、废话纸幅。',
+    alt: '官腔 BOSS 战斗画面：官厅大会堂中的红金木偶与巨型讲台',
+    boss: true,
+  },
+];
+
+const styles = [
+  {
+    glyph: '朱',
+    name: '朱批流',
+    tag: '删',
+    desc: '每划掉一个词伤害 +1；初始多一张「删繁就简」；精英遗物优先「朱批砚」。',
+  },
+  {
+    glyph: '否',
+    name: '卡壳流',
+    tag: '否',
+    desc: '给动作词加「不」额外造成 1 伤害；敌人卡壳伤害 +2（3→5）；初始多一张「否定」；精英遗物优先「反话本」。',
+  },
+  {
+    glyph: '圈',
+    name: '圈点流',
+    tag: '圈',
+    desc: '每回合第一张 0 费牌伤害 +3 并抽 1 张；初始多一张「圈点」；精英遗物优先「朱砂印」。',
+  },
+];
+
+const stops = ['教学', '普通', '休息', '普通', '精英', '休息', 'BOSS'];
+---
+
+<BaseLayout
+  title="Red Ink Judge / 红笔判官"
+  description="敌人就是一句可以被红笔批改的中文。删词、改字、加「不」——改完句子，剪纸木偶当场变形。"
+  image="/projects/red-ink-judge-og.png"
+>
+  <SiteHeader />
+  <main class="rij-page">
+    <section class="rij-hero">
+      <div class="wrap rij-hero-grid">
+        <div class="rij-hero-copy" data-reveal>
+          <p class="rij-eyebrow">Playable / 2026 · 卡牌肉鸽</p>
+          <h1 class="rij-title">
+            <span class="rij-title-zh">红笔<em>判官</em></span>
+            <span class="rij-title-en">Red Ink Judge</span>
+          </h1>
+          <p class="rij-lede">
+            敌人就是一句可以被红笔批改的中文。删掉一个词，它的剪纸木偶当场变形——血条、招式和形态一起跟着变。
+          </p>
+          <div class="rij-actions">
+            <a class="rij-play" href={gameUrl} data-astro-reload>
+              开始批改 <span aria-hidden="true">↗</span>
+            </a>
+            <a class="rij-secondary" href="#how">玩法说明</a>
+          </div>
+          <dl class="rij-facts">
+            <div><dt>一局</dt><dd>7 站 · 3 流派</dd></div>
+            <div><dt>牌组</dt><dd>10 起始 + 20 牌池</dd></div>
+            <div><dt>敌人</dt><dd>6 只分层木偶</dd></div>
+          </dl>
+        </div>
+
+        <figure class="rij-hero-figure" data-reveal style="--i:1">
+          <div class="rij-frame">
+            <div class="rij-chrome" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <em>home.39miku.space/games/red-ink-judge/</em>
+            </div>
+            <img
+              src="/projects/red-ink-judge-hero.webp"
+              alt="红笔判官官腔 BOSS 战斗画面：红金剪纸木偶占据画面中央，下方是句子纸条与五张扇形手牌"
+              width="1600"
+              height="1111"
+              fetchpriority="high"
+            />
+            <span class="rij-seal" aria-hidden="true">判</span>
+          </div>
+          <figcaption>官腔 BOSS 战 · 改词即结算，木偶、招式与场景同步反应</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap rij-section" id="how" aria-labelledby="how-title">
+      <header class="rij-section-head" data-reveal>
+        <div>
+          <p class="rij-eyebrow">01 / How to play</p>
+          <h2 id="how-title">改它的字，它就变。</h2>
+        </div>
+        <p class="rij-section-aside">
+          没有自由输入，也没有藏在图标里的数值：伤害、意图和弱点都写在那句话上。
+        </p>
+      </header>
+
+      <div class="rij-steps">
+        <article class="rij-step" data-reveal style="--i:0">
+          <span class="rij-step-no">01</span>
+          <h3>读懂这句气话</h3>
+          <p>气焰、意图和弱点都写在敌人那句话上。悬停任意词条，就能看到它正在贡献哪一段伤害、护甲或反伤。</p>
+        </article>
+        <article class="rij-step" data-reveal style="--i:1">
+          <span class="rij-step-no">02</span>
+          <h3>用红笔改它</h3>
+          <p>删除号、替换号、否定、调位、评语——每张牌就是一种编辑操作。先看「改前 → 改后」预览，确认才落笔。</p>
+        </article>
+        <article class="rij-step" data-reveal style="--i:2">
+          <span class="rij-step-no">03</span>
+          <h3>看木偶当场变形</h3>
+          <p>删掉主语，无主句反噬；删掉宾语，动作落空；破掉护词，金印碎裂、全身泄气；让敌人卡壳，它会补写并擦掉所有「不」。</p>
+        </article>
+      </div>
+
+      <figure class="rij-preview" data-reveal>
+        <img
+          src="/projects/red-ink-judge-preview.webp"
+          alt="标题党战斗预览：护词纷纷被替换为普通，敌方反伤从 6 降到 4，看哭进入蓄力"
+          width="1440"
+          height="1000"
+          loading="lazy"
+        />
+        <figcaption>
+          <span>标题党 · 把护词「纷纷」替换成「普通」</span>
+          <span>护词失效 · 反伤 6→4 · 「看哭」进入蓄力</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap rij-section" id="enemies" aria-labelledby="enemies-title">
+      <header class="rij-section-head" data-reveal>
+        <div>
+          <p class="rij-eyebrow">02 / Enemies</p>
+          <h2 id="enemies-title">六只怪物，六套木偶与场景。</h2>
+        </div>
+        <p class="rij-section-aside">
+          每只敌人的句子、分层剪纸木偶、专属动作模组与战斗场景一一对应；改哪个词，身体就少哪一块。
+        </p>
+      </header>
+
+      <p class="rij-swipe-hint" aria-hidden="true">左右滑动 · 共 6 只 →</p>
+
+      <div class="rij-enemies">
+        {
+          enemies.map((enemy, index) => (
+            <figure class={`rij-enemy${enemy.boss ? ' is-boss' : ''}`} data-reveal style={`--i:${index % 3}`}>
+              <div class="rij-enemy-media">
+                <img
+                  src={`/projects/red-ink-judge-${enemy.id}.webp`}
+                  alt={enemy.alt}
+                  width="960"
+                  height="667"
+                  loading="lazy"
+                />
+                <span class="rij-enemy-tag">{enemy.tag}</span>
+              </div>
+              <figcaption class="rij-enemy-body">
+                <div class="rij-enemy-head">
+                  <h3>{enemy.name}</h3>
+                  <span class="rij-enemy-hp">{enemy.hp}</span>
+                </div>
+                <p>{enemy.line}</p>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="wrap rij-section" id="styles" aria-labelledby="styles-title">
+      <header class="rij-section-head" data-reveal>
+        <div>
+          <p class="rij-eyebrow">03 / Builds</p>
+          <h2 id="styles-title">三种下笔方式，三种流派。</h2>
+        </div>
+        <p class="rij-section-aside">
+          开局三选一，起始牌组与精英遗物随之偏转：划掉、加「不」、还是圈起来连打。
+        </p>
+      </header>
+
+      <div class="rij-styles-grid">
+        <div class="rij-style-list" data-reveal>
+          {
+            styles.map((style) => (
+              <article class="rij-style">
+                <span class="rij-style-glyph" aria-hidden="true">{style.glyph}</span>
+                <div>
+                  <h3>{style.name}</h3>
+                  <p>{style.desc}</p>
+                </div>
+                <span class="rij-style-tag">{style.tag}</span>
+              </article>
+            ))
+          }
+        </div>
+
+        <aside class="rij-mobile-card" data-reveal style="--i:1">
+          <div class="rij-phone">
+            <img
+              src="/projects/red-ink-judge-mobile.webp"
+              alt="手机端红笔判官战斗界面：五张手牌扇形叠放，官腔 BOSS 在画面上方"
+              width="780"
+              height="1687"
+              loading="lazy"
+            />
+          </div>
+          <div class="rij-mobile-copy">
+            <p class="rij-eyebrow">Mobile</p>
+            <h3>手机端，也能一眼看全手牌。</h3>
+            <p>
+              五张牌扇形叠放，费用、牌名、图标和描述都留在各自露出的竖条里；选中的牌摆正放大，邻牌向两侧让位。
+            </p>
+            <p class="rij-mobile-foot">起手与每回合抽牌：从牌堆 3D 翻面飞入。</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="rij-run" data-reveal>
+        <p class="rij-run-label">一局 7 站</p>
+        <ol class="rij-run-track">
+          {stops.map((stop) => (
+            <li class={stop === 'BOSS' ? 'is-boss' : stop === '精英' ? 'is-elite' : ''}>{stop}</li>
+          ))}
+        </ol>
+        <p class="rij-run-note">休息回复 50% 最大心气，或升级一张牌。</p>
+      </div>
+    </section>
+
+    <section class="rij-cta" aria-labelledby="rij-cta-title">
+      <div class="wrap rij-cta-inner" data-reveal>
+        <div>
+          <p class="rij-eyebrow">Ready?</p>
+          <h2 id="rij-cta-title">稿纸已经摊开，<br />改哪一个词由你下笔。</h2>
+          <p class="rij-cta-note">纯前端静态页面 · 进度存在浏览器本地 · 手机与桌面都能玩</p>
+        </div>
+        <div class="rij-cta-actions">
+          <a class="rij-play" href={gameUrl} data-astro-reload>
+            立即开始 <span aria-hidden="true">↗</span>
+          </a>
+          <a class="rij-secondary" href="/work/red-ink-judge/">查看作品记录</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .rij-page {
+    --rij-red: #d23b2c;
+    --rij-red-deep: #9f2a20;
+    --rij-paper: #f0e4cc;
+    --rij-gold: #d6a84a;
+    --rij-muted: #b6a793;
+    --rij-line: rgba(240, 228, 204, .18);
+    --rij-ink: #100c0a;
+    --rij-ink-deep: #0b0f0e;
+    background: var(--rij-ink);
+    color: var(--rij-paper);
+  }
+
+  .rij-eyebrow {
+    margin: 0 0 14px;
+    color: var(--rij-gold);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+
+  .rij-hero {
+    position: relative;
+    overflow: hidden;
+    margin-top: 0;
+    padding: clamp(56px, 8vh, 100px) 0 clamp(56px, 7vh, 86px);
+    border-bottom: 1px solid var(--rij-line);
+    background:
+      radial-gradient(48% 62% at 82% 30%, rgba(210, 59, 44, .24), transparent 70%),
+      radial-gradient(38% 52% at 6% 84%, rgba(214, 168, 74, .09), transparent 72%),
+      linear-gradient(180deg, #17100c 0%, var(--rij-ink-deep) 100%);
+  }
+
+  .rij-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(240, 228, 204, .035) 0 1px, transparent 1px 46px),
+      linear-gradient(90deg, rgba(240, 228, 204, .025) 1px, transparent 1px);
+    background-size: auto, 72px 72px;
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 92%);
+    pointer-events: none;
+  }
+
+  .rij-hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.14fr);
+    align-items: center;
+    gap: clamp(36px, 5vw, 76px);
+  }
+
+  .rij-title {
+    margin: 0;
+    font-weight: 800;
+    line-height: .9;
+    letter-spacing: -.06em;
+  }
+
+  .rij-title-zh {
+    display: block;
+    color: var(--rij-paper);
+    font-size: clamp(60px, 8vw, 112px);
+    letter-spacing: -.08em;
+    text-shadow: 0 3px 0 rgba(0, 0, 0, .35);
+  }
+
+  .rij-title-zh em {
+    color: var(--rij-red);
+    font-style: normal;
+  }
+
+  .rij-title-en {
+    display: block;
+    margin-top: 20px;
+    color: var(--rij-gold);
+    font-family: var(--mono);
+    font-size: clamp(13px, 1.5vw, 18px);
+    font-weight: 700;
+    letter-spacing: .26em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .rij-lede {
+    max-width: 31em;
+    margin: 28px 0 32px;
+    color: var(--rij-muted);
+    font-size: clamp(16px, 1.6vw, 19px);
+    line-height: 1.78;
+  }
+
+  .rij-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+
+  .rij-play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    min-height: 52px;
+    padding: 0 24px;
+    border: 1px solid var(--rij-red);
+    background: var(--rij-red);
+    color: var(--rij-paper);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-decoration: none;
+    transition:
+      background-color 180ms ease-out,
+      border-color 180ms ease-out,
+      color 180ms ease-out,
+      transform 220ms var(--ease-out);
+  }
+
+  .rij-play:hover,
+  .rij-play:focus-visible {
+    border-color: var(--rij-paper);
+    background: var(--rij-paper);
+    color: var(--rij-ink);
+    transform: translateY(-2px);
+  }
+
+  .rij-secondary {
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--rij-line);
+    color: var(--rij-muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-decoration: none;
+    transition: color 150ms ease-out, border-color 150ms ease-out;
+  }
+
+  .rij-secondary:hover,
+  .rij-secondary:focus-visible {
+    border-color: var(--rij-gold);
+    color: var(--rij-gold);
+  }
+
+  .rij-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    max-width: 540px;
+    margin: 40px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--rij-line);
+  }
+
+  .rij-facts dt {
+    color: var(--rij-muted);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  .rij-facts dd {
+    margin: 7px 0 0;
+    color: var(--rij-paper);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .rij-hero-figure {
+    justify-self: end;
+    width: min(100%, 660px);
+    margin: 0;
+  }
+
+  .rij-frame {
+    position: relative;
+    padding: 10px;
+    border: 1px solid rgba(240, 228, 204, .24);
+    background: linear-gradient(155deg, rgba(240, 228, 204, .1), rgba(240, 228, 204, .03));
+    box-shadow:
+      0 34px 80px rgba(0, 0, 0, .55),
+      0 0 0 1px rgba(210, 59, 44, .18),
+      0 0 70px rgba(210, 59, 44, .1);
+    transform: rotate(-1.1deg);
+  }
+
+  .rij-chrome {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 4px 10px;
+  }
+
+  .rij-chrome span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(240, 228, 204, .28);
+  }
+
+  .rij-chrome span:first-child { background: var(--rij-red); }
+  .rij-chrome span:nth-child(2) { background: var(--rij-gold); }
+
+  .rij-chrome em {
+    margin-left: 10px;
+    overflow: hidden;
+    color: rgba(240, 228, 204, .52);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-style: normal;
+    letter-spacing: .04em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rij-frame > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid rgba(16, 12, 10, .7);
+  }
+
+  .rij-seal {
+    position: absolute;
+    right: -18px;
+    bottom: -20px;
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    border: 2px solid rgba(240, 228, 204, .36);
+    background: var(--rij-red);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+    color: var(--rij-paper);
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+    transform: rotate(8deg);
+  }
+
+  .rij-hero-figure figcaption {
+    margin-top: 20px;
+    color: var(--rij-muted);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    line-height: 1.7;
+    text-align: right;
+    text-transform: uppercase;
+  }
+
+  .rij-section {
+    margin-top: clamp(72px, 9vw, 112px);
+  }
+
+  .rij-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 32px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--rij-line);
+  }
+
+  .rij-section-head h2 {
+    max-width: 18em;
+    margin: 0;
+    color: var(--rij-paper);
+    font-size: clamp(28px, 4vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -.04em;
+  }
+
+  .rij-section-aside {
+    max-width: 24em;
+    margin: 0;
+    color: var(--rij-muted);
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .rij-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--rij-line);
+    border-bottom: 1px solid var(--rij-line);
+  }
+
+  .rij-step {
+    padding: 24px 28px 30px;
+    border-left: 1px solid var(--rij-line);
+  }
+
+  .rij-step:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .rij-step:last-child { padding-right: 0; }
+
+  .rij-step-no {
+    display: block;
+    margin-bottom: 18px;
+    color: var(--rij-red);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+  }
+
+  .rij-step h3 {
+    margin: 0 0 10px;
+    color: var(--rij-paper);
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  .rij-step p {
+    margin: 0;
+    color: var(--rij-muted);
+    font-size: 15px;
+    line-height: 1.78;
+  }
+
+  .rij-preview {
+    margin: 28px 0 0;
+    padding: 10px;
+    border: 1px solid var(--rij-line);
+    background: #0f0b09;
+  }
+
+  .rij-preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid rgba(240, 228, 204, .08);
+  }
+
+  .rij-preview figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 13px 4px 3px;
+    color: var(--rij-muted);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+
+  .rij-preview figcaption span:last-child { color: var(--rij-gold); }
+
+  .rij-swipe-hint { display: none; }
+
+  .rij-enemies {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .rij-enemy {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    border: 1px solid var(--rij-line);
+    background: #110d0b;
+  }
+
+  .rij-enemy-media {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--rij-line);
+  }
+
+  .rij-enemy-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1440 / 1000;
+    object-fit: cover;
+    transition: transform 600ms var(--ease-out);
+  }
+
+  .rij-enemy:hover .rij-enemy-media img { transform: scale(1.025); }
+
+  .rij-enemy-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 8px;
+    background: var(--rij-red);
+    color: var(--rij-paper);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .12em;
+  }
+
+  .rij-enemy.is-boss .rij-enemy-tag {
+    background: var(--rij-gold);
+    color: #1a130c;
+  }
+
+  .rij-enemy-body {
+    padding: 16px 18px 18px;
+  }
+
+  .rij-enemy-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .rij-enemy h3 {
+    margin: 0;
+    color: var(--rij-paper);
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .rij-enemy-hp {
+    flex: none;
+    color: var(--rij-gold);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+
+  .rij-enemy-body p {
+    margin: 8px 0 0;
+    color: var(--rij-muted);
+    font-size: 13px;
+    line-height: 1.72;
+  }
+
+  .rij-styles-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+    align-items: start;
+    gap: clamp(28px, 5vw, 64px);
+  }
+
+  .rij-style-list { border-top: 1px solid var(--rij-line); }
+
+  .rij-style {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 16px;
+    padding: 20px 4px;
+    border-bottom: 1px solid var(--rij-line);
+  }
+
+  .rij-style-glyph {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--rij-red);
+    background: rgba(210, 59, 44, .13);
+    color: var(--rij-paper);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .rij-style h3 {
+    margin: 0 0 5px;
+    color: var(--rij-paper);
+    font-size: 19px;
+    line-height: 1.2;
+  }
+
+  .rij-style p {
+    margin: 0;
+    color: var(--rij-muted);
+    font-size: 13px;
+    line-height: 1.72;
+  }
+
+  .rij-style-tag {
+    padding-top: 3px;
+    color: var(--rij-gold);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+  }
+
+  .rij-mobile-card {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    border: 1px solid var(--rij-line);
+    background:
+      radial-gradient(80% 80% at 100% 0%, rgba(210, 59, 44, .12), transparent 68%),
+      #110d0b;
+  }
+
+  .rij-phone {
+    padding: 5px;
+    border: 1px solid rgba(240, 228, 204, .18);
+    border-radius: 22px;
+    background: #060504;
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, .45),
+      0 0 34px rgba(210, 59, 44, .1);
+  }
+
+  .rij-phone img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 17px;
+  }
+
+  .rij-mobile-copy .rij-eyebrow { margin-bottom: 10px; }
+
+  .rij-mobile-copy h3 {
+    margin: 0 0 10px;
+    color: var(--rij-paper);
+    font-size: 20px;
+    line-height: 1.25;
+  }
+
+  .rij-mobile-copy p {
+    margin: 0;
+    color: var(--rij-muted);
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .rij-mobile-copy .rij-mobile-foot {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rij-line);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    line-height: 1.7;
+    text-transform: uppercase;
+  }
+
+  .rij-run {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin-top: 32px;
+    padding: 18px 22px;
+    border: 1px solid var(--rij-line);
+    background: rgba(240, 228, 204, .025);
+  }
+
+  .rij-run-label {
+    margin: 0;
+    color: var(--rij-gold);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+  }
+
+  .rij-run-track {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rij-run-track li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--rij-paper);
+    font-size: 13px;
+  }
+
+  .rij-run-track li + li::before {
+    content: "→";
+    color: rgba(240, 228, 204, .34);
+    font-family: var(--mono);
+    font-size: 10px;
+  }
+
+  .rij-run-track li.is-elite { color: var(--rij-gold); }
+  .rij-run-track li.is-boss { color: var(--rij-red); font-weight: 700; }
+
+  .rij-run-note {
+    margin: 0 0 0 auto;
+    color: var(--rij-muted);
+    font-size: 12px;
+  }
+
+  .rij-cta {
+    margin-top: clamp(72px, 9vw, 112px);
+    border-top: 1px solid var(--rij-line);
+    border-bottom: 1px solid var(--rij-line);
+    background:
+      radial-gradient(46% 130% at 82% 50%, rgba(210, 59, 44, .16), transparent 72%),
+      #120d0a;
+  }
+
+  .rij-cta-inner {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .rij-cta h2 {
+    margin: 0;
+    color: var(--rij-paper);
+    font-size: clamp(28px, 4.6vw, 50px);
+    line-height: 1.1;
+    letter-spacing: -.04em;
+  }
+
+  .rij-cta-note {
+    margin: 16px 0 0;
+    color: var(--rij-muted);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    line-height: 1.7;
+    text-transform: uppercase;
+  }
+
+  .rij-cta-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+
+  @media (max-width: 1000px) {
+    .rij-hero-grid {
+      grid-template-columns: 1fr;
+      gap: 44px;
+    }
+
+    .rij-hero-figure {
+      justify-self: center;
+      width: min(100%, 620px);
+    }
+
+    .rij-styles-grid { grid-template-columns: 1fr; }
+
+    .rij-mobile-card {
+      grid-template-columns: 160px minmax(0, 1fr);
+      max-width: 640px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .rij-hero { padding-top: 44px; }
+
+    .rij-title-zh { font-size: clamp(52px, 15vw, 76px); }
+
+    .rij-title-en { margin-top: 16px; }
+
+    .rij-lede {
+      margin: 22px 0 26px;
+      font-size: 15px;
+    }
+
+    .rij-facts {
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .rij-facts dd { font-size: 12px; }
+
+    .rij-seal {
+      right: -6px;
+      bottom: -14px;
+      width: 58px;
+      height: 58px;
+      font-size: 28px;
+    }
+
+    .rij-hero-figure figcaption { text-align: left; }
+
+    .rij-section-head {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .rij-steps { grid-template-columns: 1fr; }
+
+    .rij-step {
+      padding: 22px 0 24px;
+      border-left: 0;
+      border-top: 1px solid var(--rij-line);
+    }
+
+    .rij-step:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .rij-step:last-child { padding-bottom: 0; }
+
+    .rij-preview { padding: 6px; }
+
+    .rij-preview figcaption {
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rij-swipe-hint {
+      display: block;
+      margin: -6px 0 14px;
+      color: var(--rij-gold);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+    }
+
+    .rij-enemies {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .rij-enemy {
+      flex: 0 0 min(78vw, 320px);
+      scroll-snap-align: start;
+    }
+
+    .rij-style {
+      grid-template-columns: 38px minmax(0, 1fr) auto;
+      gap: 12px;
+    }
+
+    .rij-mobile-card {
+      grid-template-columns: 1fr;
+      justify-items: start;
+      gap: 18px;
+      padding: 18px;
+    }
+
+    .rij-phone { width: min(62vw, 210px); }
+
+    .rij-run {
+      align-items: flex-start;
+      flex-direction: column;
+      padding: 16px;
+    }
+
+    .rij-run-note { margin-left: 0; }
+
+    .rij-cta-inner {
+      align-items: flex-start;
+      flex-direction: column;
+      padding-top: 36px;
+      padding-bottom: 36px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rij-frame { transform: none; }
+    .rij-enemy-media img { transition: none; }
+  }
+</style>
